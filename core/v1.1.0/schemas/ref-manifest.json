@@ -10,7 +10,7 @@
       "type": "string",
       "description": "Semantic version of the manifest schema",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "examples": ["0.1.0", "1.0.0", "1.2.0"]
+      "examples": ["0.1.0", "1.0.0", "1.2.0", "1.3.0"]
     },
     "id": {
       "type": "string",
@@ -135,7 +135,12 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "Display name. Required but MAY be empty: wallet-based publishers can emit the signing identity with an empty name. Consumers MUST NOT reject a document because a name is empty; display SHOULD fall back to the key."
+          "description": "Full name of the person or organization. Also what is displayed when alias is absent, so a producer that does not publish a full name writes the display name here. Required but MAY be empty: wallet-based publishers can emit the signing identity with an empty name. Consumers MUST NOT reject a document because a name is empty; display SHOULD use alias, else name, else key."
+        },
+        "alias": {
+          "type": "string",
+          "description": "Display name: the name the person or organization goes by, such as a stage name or a short form. Consumers SHOULD display it in place of name. Omitted, name is displayed. A label, not an identifier.",
+          "minLength": 1
         },
         "key": {
           "type": "string",

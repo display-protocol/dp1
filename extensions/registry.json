@@ -1,8 +1,8 @@
 {
   "title": "DP-1 Extension Registry",
   "description": "Official registry of DP-1 protocol extensions",
-  "version": "1.0.10",
-  "lastUpdated": "2026-11-09T00:00:00Z",
+  "version": "1.0.11",
+  "lastUpdated": "2026-11-30T00:00:00Z",
   "extensions": [
     {
       "id": "channels",
@@ -107,6 +107,14 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.0.11",
+      "date": "2026-11-30T00:00:00Z",
+      "changes": [
+        "Core: Ref Manifest refVersion 1.3.0 adds optional Entity.alias, the display name; Entity.name is the full name. Consumers show alias when present, else name. Consumers that predate the field show name, so producers should publish a differing full name only with consent.",
+        "Channel and Playlist extensions: curators, publisher and note authors gain alias through their $ref to the core $defs/Entity; no extension version, schema or $id change."
+      ]
+    },
     {
       "version": "1.0.10",
       "date": "2026-11-09T00:00:00Z",

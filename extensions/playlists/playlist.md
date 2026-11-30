@@ -6,7 +6,7 @@
 **Status:** Draft Extension  
 **DP-1 compatibility:** v1.0.0+  
 **Published:** 2026-03-11  
-**Updated:** 2026-11-09
+**Updated:** 2026-11-30
 
 ---
 
@@ -134,7 +134,8 @@ This extension uses the **Entity** model defined once in the core Ref Manifest s
 
 | Field | Type | Required | Description |
 |:------|:-----|:---------|:------------|
-| `name` | string | **REQUIRED** | Entity display name. MAY be empty (wallet-based publishers can emit the signing identity unnamed); consumers MUST NOT reject a document over an empty name and SHOULD fall back to displaying `key`. |
+| `name` | string | **REQUIRED** | Full name; also what is displayed when `alias` is absent. MAY be empty (wallet-based publishers can emit the signing identity unnamed); consumers MUST NOT reject a document over an empty name. |
+| `alias` | string | OPTIONAL | Display name: the name the entity goes by. Consumers SHOULD display `alias`, else `name`, else `key`. A producer SHOULD publish a differing full name only with consent (Ref Manifest §4.2). |
 | `key` | string | OPTIONAL | Verifiable identity in DID format (e.g., `did:key:z6Mk...`). Informational only — signatures carry their own `kid`. |
 | `role` | string | OPTIONAL | `artist`, `curator`, `partner`, `sponsor`, `publisher` or `other`. Omitted in `curators[]`, the entity is a curator; a partner presenting the show is listed in `curators[]` with `role: "partner"`. |
 | `id`, `addresses`, `avatar`, `biographies`, `links`, `location` | — | OPTIONAL | As in Ref Manifest §4.2. |
@@ -1058,6 +1059,14 @@ Current version: **0.2.0**
 
 ## 11 · Changelog
 
+### Amendment (2026-11-30) — Entity alias
+
+- The core **Entity** (§3.3) gains optional **`alias`**, the name a curator, partner or note author goes by; `name` is their full name (Ref Manifest refVersion 1.3.0, §4.2). Consumers SHOULD display `alias` when present, else `name`.
+- A consumer built before this displays `name`. A producer SHOULD publish a full name that differs from the display name only with consent.
+- Additive, following the §8.1 draft amendment rule: no required player behavior. A document without an `alias` member validates and displays as before; an `alias` member that is not a non-empty string, previously unchecked, is now invalid.
+- JSON: core `schemas/ref-manifest.json` (`$defs/Entity`), reached through this extension's `$ref`; no extension schema or bundle changes. Examples: `examples/items/item-with-entity-alias.json`, `examples/items/rejected/entity-alias-empty.json`.
+- No `$id` changed, and the extension remains **v0.2.0** (draft).
+
 ### Amendment (2026-11-09) — satellites
 
 - Documented optional playlist-level **`satellites`** (§3.8): an array of `$defs/Satellite` (`playlist` URI and `kind`, both required; optional `title`, `note`) naming smaller playlists published around this one — a burn record, a memento run, a catalog or launch-party edition — so a consumer that implements this section renders each as a labeled section of this playlist's page instead of as a show of its own.
@@ -1143,7 +1152,7 @@ Current version: **0.2.0**
 - Graceful fallback on failures (screen never goes dark)
 
 **Entity Format:**
-- One Entity model for curators, partners, publishers, note authors and artists, defined in the core Ref Manifest (refVersion 1.2.0): `name` (required); `key`, `role`, `location`, `avatar`, `biographies`, `links` (optional)
+- One Entity model for curators, partners, publishers, note authors and artists, defined in the core Ref Manifest (refVersion 1.3.0): `name` (required); `alias`, `key`, `role`, `location`, `avatar`, `biographies`, `links` (optional)
 - DID-based identities when the entity has one; `key` is informational only
 
 **Player Requirements:**
