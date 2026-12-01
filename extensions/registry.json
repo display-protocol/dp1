@@ -2,7 +2,7 @@
   "title": "DP-1 Extension Registry",
   "description": "Official registry of DP-1 protocol extensions",
   "version": "1.0.11",
-  "lastUpdated": "2026-11-30T00:00:00Z",
+  "lastUpdated": "2026-12-01T00:00:00Z",
   "extensions": [
     {
       "id": "channels",
@@ -39,7 +39,7 @@
       "name": "Playlist Extension",
       "version": "0.2.0",
       "status": "draft",
-      "description": "Extensions to DP-1 playlists for dynamic item fetching, enhanced metadata, optional experimental Note (intermission) fields, displayAt scheduling (item-level displayAt; activates automatically when any item has displayAt), inline carriage of the standardized Ref Manifest on items (inlineManifest), playlist-level visibility (unlisted playlists stay out of directory listings), playlist-level satellites[] (smaller playlists published around this one, named on the parent and rendered as sections of its page, without touching channel.playlists[] membership or ordering), and the editorial and identity fields a gallery needs (the shared Entity model for curators and note authors, playlist-level links[] and openAt, and a note title and author). Enables playlists to transition from static collections to live, personalized, and time-filtered feeds.",
+      "description": "Extensions to DP-1 playlists for dynamic item fetching, enhanced metadata, optional experimental Note (intermission) fields, displayAt scheduling (item-level displayAt; activates automatically when any item has displayAt), inline carriage of the standardized Ref Manifest on items (inlineManifest), playlist-level visibility (unlisted playlists stay out of directory listings), playlist-level satellites[] (smaller playlists published around this one, named on the parent and rendered as sections of its page, without touching channel.playlists[] membership or ordering), item-level renditions[] (other encodings of the same work, such as HLS, beside source), and the editorial and identity fields a gallery needs (the shared Entity model for curators and note authors, playlist-level links[] and openAt, and a note title and author). Enables playlists to transition from static collections to live, personalized, and time-filtered feeds.",
       "compatibility": {
         "dpVersion": "1.0.0+",
         "extends": "playlist"
@@ -67,6 +67,7 @@
         "displayAt scheduling: automatically active when any item has displayAt; playback includes only the current release (latest past displayAt instant) plus items without displayAt (ISO 8601; bare local = display locale, Z/offset absolute; date-only not accepted); transitions apply immediately",
         "Inline Manifest: a full Ref Manifest document carried on a PlaylistItem as inlineManifest — same schema and validation as a ref-fetched manifest, ref overrides inline, integrity via the playlist signature (no refHash needed)",
         "Visibility: optional signed playlist-level visibility (public, the default, or unlisted); directories list a playlist only when visibility is absent or public, container listings may include an unlisted playlist the container names; a listing request, not access control",
+        "Renditions: optional item-level renditions[] via $defs/Rendition (uri, mediaType) — other encodings or deliveries of the same work, HLS included; source stays the default",
         "Satellites: optional signed playlist-level satellites[] naming smaller playlists published around this one (burn, mementos, catalog, launch-party, open vocabulary) via $defs/Satellite (playlist, kind required; title, note optional); rendered as labeled sections of this playlist's page by a consumer that implements it; self-contained, no required interaction with visibility or any other field; does not remove or reorder the satellite's own membership in channel.playlists[]"
       ],
       "maintainer": {
@@ -109,8 +110,9 @@
   "changelog": [
     {
       "version": "1.0.11",
-      "date": "2026-11-30T00:00:00Z",
+      "date": "2026-12-01T00:00:00Z",
       "changes": [
+        "Playlist extension: optional item-level renditions[] ($defs/Rendition: uri and mediaType required) naming other encodings or deliveries of the same work, HLS included. source stays the default and a player that ignores the field is unaffected; canonical core playlist.json unchanged; status remains draft extension v0.2.0.",
         "Core: Ref Manifest refVersion 1.3.0 adds optional Entity.alias, the display name; Entity.name is the full name. Consumers show alias when present, else name. Consumers that predate the field show name, so producers should publish a differing full name only with consent.",
         "Channel and Playlist extensions: curators, publisher and note authors gain alias through their $ref to the core $defs/Entity; no extension version, schema or $id change."
       ]

@@ -6,7 +6,7 @@
 **Status:** Draft Extension  
 **DP-1 compatibility:** v1.0.0+  
 **Published:** 2026-03-11  
-**Updated:** 2026-11-30
+**Updated:** 2026-12-01
 
 ---
 
@@ -47,6 +47,7 @@ These extensions enable playlists to transition from static collections to live,
 | **displayAt** | Optional ISO 8601 datetime on a playlist item indicating when that item becomes eligible for playback. When present on any item in the list, displayAt scheduling (§3.5) activates automatically. |
 | **Display locale** | The local timezone and clock of the display that presents the playlist; authority for timezone-less `displayAt` values (not the casting client). |
 | **Inline Manifest** | A complete DP-1 Ref Manifest document carried directly on a `PlaylistItem` as `inlineManifest`, instead of behind a `ref` URL. Same schema, same validation. |
+| **Rendition** | Another encoding or delivery of the work an item presents, such as an HLS stream of a video, listed in the item's `renditions[]`. `source` stays the default. |
 | **Visibility** | Optional playlist-level string saying whether directories may list the playlist: `public` (the default) or `unlisted`. A listing request, not access control. |
 | **Directory** | Any endpoint that enumerates playlists the client did not name: a feed's playlist list (core §15), a list filtered by curator, an item list that spans playlists, search, a sitemap. Fetching one playlist by its address is not a directory. |
 | **Satellite** | A smaller playlist published around another one — a burn record, a memento run, a catalog or launch-party edition — named on its parent via `satellites[]` and rendered as a labeled section of the parent's page by a consumer that implements §3.8. Remains a complete, independent playlist and a member of `channel.playlists[]` in its own right; `satellites[]` only changes how a browsing consumer that implements it presents the satellite. |
@@ -109,7 +110,7 @@ These extensions enable playlists to transition from static collections to live,
 | `visibility` | string | OPTIONAL | Whether directories may list the playlist: `public` (default when absent) or `unlisted`. See §3.7. |
 | `satellites` | array of `$defs/Satellite` | OPTIONAL | Smaller playlists published around this one, named here on the parent and rendered as sections of this playlist's page. Does not affect `channel.playlists[]` membership or ordering. See §3.8. |
 
-Playlist items **MAY** include an optional `note` field with the same object shape; when present, players **SHOULD** show that intermission **before loading that item** (after any prior item or intermission). Items **MAY** also include an optional top-level `displayAt` datetime (same level as `source`, **not** inside `display`). These fields are **not** part of canonical DP-1 core; they are defined only by this extension. In JSON Schema, item-level `note` and `displayAt` are validated by an **`allOf` overlay**: `extensions/playlists/schema.json` adds optional `properties.items.items.properties.note` and `properties.items.items.properties.displayAt` (see Appendix A), composed with `extensions/playlists/bundles/playlist-core-v1.1.0.json` via `playlist_with_extension.json`—the bundle’s `PlaylistItem` definition is not forked for these fields.
+Playlist items **MAY** include an optional `note` field with the same object shape; when present, players **SHOULD** show that intermission **before loading that item** (after any prior item or intermission). Items **MAY** also include an optional top-level `displayAt` datetime (same level as `source`, **not** inside `display`). Items **MAY** also include an optional `renditions` array (§3.9). These fields are **not** part of canonical DP-1 core; they are defined only by this extension. In JSON Schema, item-level `note` and `displayAt` are validated by an **`allOf` overlay**: `extensions/playlists/schema.json` adds optional `properties.items.items.properties.note` and `properties.items.items.properties.displayAt` (see Appendix A), composed with `extensions/playlists/bundles/playlist-core-v1.1.0.json` via `playlist_with_extension.json`—the bundle’s `PlaylistItem` definition is not forked for these fields.
 
 **`openAt` is not displayAt Scheduling.** §3.5 is an item-level mechanism: it activates only when the current playlist's item list contains at least one item with a `displayAt`, and it governs which items are eligible to play right now. A playlist's own `openAt` sits one level up and means something simpler — the real-world date the playlist's subject became public — and participates in none of that: it triggers no activation, gates no item, starts no timer. The two fields share a wire shape (`$defs/DisplayAt`: local or absolute datetime, date-only rejected) because they are both dates DP-1 needs to parse the same way, not because they are the same mechanism. A consumer that implements §3.5 and sees a playlist-level `openAt` **MUST NOT** treat it as a scheduling input.
 
@@ -555,6 +556,38 @@ A parent **MAY** name more than one satellite, with or without `title`:
 
 ---
 
+### 3.9 Renditions
+
+The optional item-level **`renditions`** array lists other renditions of the work that `source` presents: another encoding or another way of delivering it, such as an HLS stream of a video file. It exists because a producer may hold such a URI that a consumer cannot derive from `source`.
+
+| Field | Type | Required | Description |
+|:------|:-----|:---------|:------------|
+| `uri` | string (URI) | **REQUIRED** | Absolute URI of the rendition. |
+| `mediaType` | string | **REQUIRED** | Media type of what `uri` serves (`type/subtype`, parameters allowed), e.g. `application/vnd.apple.mpegurl` for HLS. |
+
+When present, the array has at least one entry, in the producer's order of preference.
+
+- **`source` is still required and is the default.** A player that does not implement this section, or finds no rendition it can play, plays `source`.
+- **Using one is optional.** A player **MAY** play a rendition whose `mediaType` it supports instead of `source`. If that rendition fails to load or play, it **SHOULD** fall back to `source`.
+- **Same work only.** A producer **MUST NOT** list a different work, an excerpt, a preview or a still as a rendition.
+- **Identity and metadata do not change.** The item's identity (§3.5), `provenance`, `license` and `duration` apply whichever URI plays.
+- **Integrity.** The playlist signature covers the listed URIs, not the bytes they serve. `repro` describes `source` only, so a player **SHOULD** play `source` for an item that carries `repro`.
+
+```json
+{
+  "title": "Tide Study",
+  "source": "https://example.com/art/tide-study.mp4",
+  "renditions": [
+    {
+      "uri": "https://stream.example.com/tide-study/manifest/video.m3u8",
+      "mediaType": "application/vnd.apple.mpegurl"
+    }
+  ]
+}
+```
+
+---
+
 ## 4 · Dynamic Query
 
 The `dynamicQuery` extension enables playlists to fetch items dynamically from external indexers. It provides a **deterministic, machine-executable interface** for real-time content discovery.
@@ -777,9 +810,10 @@ Response items **MUST** conform to the DP-1 PlaylistItem schema specified by the
 - `note` (object; experimental intermission per §3.4)
 - `displayAt` (string; ISO 8601 scheduling datetime per §3.5) — optional on mapped items
 - `inlineManifest` (object; a full Ref Manifest carried inline per §3.6, validated by the unmodified Ref Manifest schema)
+- `renditions` (array; alternative renditions per §3.9)
 - All other PlaylistItem fields per DP-1 §3.2
 
-**Validation path:** Core `itemSchema` versions define base PlaylistItem fields. When the playlists extension is in use, items **MUST** be validated against core PlaylistItem composed with the extension item overlay (`note`, `displayAt`, `inlineManifest`) — the same overlay used for static items in `playlist_with_extension.json` / `playlist_item_with_extension.json`. Both composed schemas reference a single definition of that overlay (`schema.json#/$defs/PlaylistItemExtension`), so the whole-playlist and single-item paths enforce identical per-item constraints. This applies to items in the signed playlist document and to items accepted from `dynamicQuery` before they enter the playlist item list. How `displayAt` affects playback after acceptance is defined only in §3.5 (independent of item sourcing).
+**Validation path:** Core `itemSchema` versions define base PlaylistItem fields. When the playlists extension is in use, items **MUST** be validated against core PlaylistItem composed with the extension item overlay (`note`, `displayAt`, `inlineManifest`, `renditions`) — the same overlay used for static items in `playlist_with_extension.json` / `playlist_item_with_extension.json`. Both composed schemas reference a single definition of that overlay (`schema.json#/$defs/PlaylistItemExtension`), so the whole-playlist and single-item paths enforce identical per-item constraints. This applies to items in the signed playlist document and to items accepted from `dynamicQuery` before they enter the playlist item list. How `displayAt` affects playback after acceptance is defined only in §3.5 (independent of item sourcing).
 
 **Field mapping (optional):**
 
@@ -1058,6 +1092,13 @@ Current version: **0.2.0**
 ---
 
 ## 11 · Changelog
+
+### Amendment (2026-12-01) — renditions
+
+- Documented optional item-level **`renditions`** (§3.9): an array of `$defs/Rendition` (`uri` and `mediaType`, both required), other encodings or deliveries of the same work, HLS included. `source` is unchanged and stays the default.
+- Additive, following the §8.1 draft amendment rule: no required player behavior. A player that ignores the field plays `source`. A document without a `renditions` member validates as before; a `renditions` member of any other shape, previously unchecked, is now invalid.
+- JSON: `extensions/playlists/schema.json` (`$defs/Rendition`, `PlaylistItemExtension.renditions`), which both composed schemas reference. Canonical core `playlist.json` is unchanged. Examples: `examples/items/item-with-renditions.json` and three single-field mutations under `examples/items/rejected/`.
+- No `$id` changed, and the extension remains **v0.2.0** (draft).
 
 ### Amendment (2026-11-30) — Entity alias
 
