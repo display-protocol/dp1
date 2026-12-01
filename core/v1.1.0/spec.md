@@ -435,6 +435,8 @@ A directory that implements Playlist Extension §3.7 leaves out every playlist i
 
 ## 16 · Changelog
 
+* **Editorial (2026-11-30)** Ref Manifest refVersion 1.3.0: `Entity` gains optional `alias`, the name a person or organization goes by, and `name` is their full name, so DP-1 can record both. Consumers **SHOULD** show `alias` when present, else `name`. A consumer built before this shows `name`; producers **SHOULD** publish a full name that differs from the display name only with consent — see [ref-manifest.md](ref-manifest.md) §4.2 and §12.
+
 * **Editorial (2026-10-30)** Ref Manifest `$defs/Entity`: the `addresses` and `avatar` descriptions speak of the entity, not the artist. Entity names curators, partners, publishers and note authors as well as artists, and a producer could read the old wording as limiting `addresses` to artists. Schema descriptions and prose outside changelog entries use US spelling (color, neighbor, behavior). Descriptions only; no validation changes.
 
 * **Editorial (2026-10-30)** §5 pins `frameHash.phash`: a 64-bit DCT perceptual hash, which producers **MUST** write as `0x` and 16 hex digits, compared by Hamming distance. The schema said only `^0x[a-f0-9]+$`, any length and no algorithm, so two conforming producers could emit hashes that cannot be compared. The schema pattern is unchanged, so nothing previously valid changes; the field description states the pin.

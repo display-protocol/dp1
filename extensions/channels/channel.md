@@ -158,7 +158,8 @@ Both `curators` and `publisher` use the **Entity** model defined once in the cor
 
 | Field | Type | Required | Description |
 |:------|:-----|:---------|:------------|
-| `name` | string | **REQUIRED** | Entity display name. MAY be empty (wallet-based publishers can emit the signing identity unnamed); consumers MUST NOT reject a document over an empty name and SHOULD fall back to displaying `key`. |
+| `name` | string | **REQUIRED** | Full name; also what is displayed when `alias` is absent. MAY be empty (wallet-based publishers can emit the signing identity unnamed); consumers MUST NOT reject a document over an empty name. |
+| `alias` | string | OPTIONAL | Display name: the name the entity goes by. Consumers SHOULD display `alias`, else `name`, else `key`. A producer SHOULD publish a differing full name only with consent (Ref Manifest §4.2). |
 | `key` | string | OPTIONAL | Verifiable identity in DID format (e.g., `did:key:z6Mk...`). Informational only (§5.3). |
 | `role` | string | OPTIONAL | `artist`, `curator`, `partner`, `sponsor`, `publisher` or `other`. Omitted, the role follows the position: `curators[]` is curator, `publisher` is publisher. A partner presenting the channel is listed in `curators[]` with `role: "partner"`. |
 | `id`, `addresses`, `avatar`, `biographies`, `links`, `location` | — | OPTIONAL | As in Ref Manifest §4.2. |
@@ -568,6 +569,8 @@ Current version: **1.1.0**
 ## 13 · Changelog
 
 ### v1.1.0 (2026-10-29)
+
+**Core Entity gains `alias` (2026-11-30):** curators and the publisher may carry `alias`, the name they go by, with `name` as their full name (§3.3; Ref Manifest refVersion 1.3.0, §4.2). Consumers SHOULD display `alias` when present, else `name`; a consumer built before this displays `name`, so a producer SHOULD publish a differing full name only with consent. The change arrives through the `$ref` to the core schema: no channel schema change, no `$id` or version change. A channel without an `alias` member validates as before; an `alias` member that is not a non-empty string is now invalid.
 
 **Editorial clarification (2026-10-30):** §1 and §2 say what a channel is in the terms the schema and §5.2 already use: a publisher's grouping of playlists, signed by that publisher. A channel was defined as "curator-authored" and its purpose listed "branded feeds" and a publisher → exhibition → playlist hierarchy, which read as if grouping playlists under a channel claimed curatorial authorship over them and as if a channel sat at one level. Curator credit for a playlist's works stays on that playlist's `curators`; channel-level `curators` credit the channel as a whole. No schema change; every channel valid before stays valid.
 
