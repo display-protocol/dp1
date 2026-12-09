@@ -4,9 +4,10 @@ DP-1 is an open, vendor-neutral protocol for signed digital art playlists and op
 
 ## Canonical version
 
-- The canonical core specification in this repository is **DP-1 v1.1.0**.
+- The canonical core specification in this repository is **DP-1 v1.2.0**.
 - Version pointer: [`core/latest`](core/latest)
-- Source of truth: [`core/v1.1.0/spec.md`](core/v1.1.0/spec.md)
+- Source of truth: [`core/v1.2.0/spec.md`](core/v1.2.0/spec.md)
+- Previous release, frozen: [`core/v1.1.0/spec.md`](core/v1.1.0/spec.md)
 
 ## Validate first
 
@@ -43,7 +44,8 @@ dp1 playlist validate ./playlist.json --json
 
 | Area | Version | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| DP-1 core spec (this repo) | `1.1.0` | Current | Multi-signature model (`signatures`) is defined in core v1.1.0. |
+| DP-1 core spec (this repo) | `1.2.0` | Current | Adds `provenance.contract.chainId` (CAIP-2): `chain: "evm"` is a family and never means Ethereum mainnet. Additive over v1.1.0. |
+| DP-1 v1.1.0 playlists | `1.1.0` | Compatible | Valid under v1.2.0 unchanged. Multi-signature model (`signatures`) is defined in core v1.1.0. An `evm` contract without `chainId` has an unspecified network. |
 | DP-1 legacy playlists | `1.0.x` | Legacy compatible | Single `signature` format remains supported by v1.1.0 players. |
 | dp1-cli / dp1-go | DP-1 `1.1.0` | Current | Primary toolchain for validation and signing; replaces unmaintained dp1-validator. |
 | dp1-feed-v2 OpenAPI | API `v1` under `/api/v1` | Current | Feed API version is separate from playlist spec SemVer. |
@@ -51,8 +53,8 @@ dp1 playlist validate ./playlist.json --json
 
 ## Canonical entry points
 
-- Core specification: [`core/v1.1.0/spec.md`](core/v1.1.0/spec.md)
-- Ref manifest specification: [`core/v1.1.0/ref-manifest.md`](core/v1.1.0/ref-manifest.md)
+- Core specification: [`core/v1.2.0/spec.md`](core/v1.2.0/spec.md)
+- Ref manifest specification: [`core/v1.2.0/ref-manifest.md`](core/v1.2.0/ref-manifest.md)
 - Extension registry: [`extensions/registry.json`](extensions/registry.json)
 - Feed server and OpenAPI: [display-protocol/dp1-feed-v2](https://github.com/display-protocol/dp1-feed-v2) — [`api/openapi.yaml`](https://github.com/display-protocol/dp1-feed-v2/blob/main/api/openapi.yaml)
 - CLI: [display-protocol/dp1-cli](https://github.com/display-protocol/dp1-cli) — [`docs/cli_design.md`](https://github.com/display-protocol/dp1-cli/blob/main/docs/cli_design.md)

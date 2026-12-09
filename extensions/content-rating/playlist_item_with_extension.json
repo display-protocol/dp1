@@ -3,7 +3,7 @@
   "$id": "https://dp1.feralfile.com/extensions/content-rating/v0.1.0/playlist_item_with_extension.json",
   "title": "DP-1 PlaylistItem with content-rating extension (composed)",
   "allOf": [
-    { "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/playlist.json#/$defs/PlaylistItem" },
+    { "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/PlaylistItem" },
     { "$ref": "https://dp1.feralfile.com/extensions/content-rating/v0.1.0/schema.json#/$defs/PlaylistItemExtension" }
   ]
 }

@@ -178,7 +178,7 @@ The `contentRating` vocabulary is open on the wire and expected to stay small in
 
 ## 9 · References
 
-- **DP-1 Core Specification:** `core/v1.1.0/spec.md`
+- **DP-1 Core Specification:** `core/v1.2.0/spec.md`
 - **DP-1 Playlist Extension:** `extensions/playlists/playlist.md`
 - **Reference implementation:** [display-protocol/dp1-go](https://github.com/display-protocol/dp1-go), `extension/contentrating`
 - **RFC 8785 (JCS):** https://www.rfc-editor.org/rfc/rfc8785
@@ -187,6 +187,11 @@ The `contentRating` vocabulary is open on the wire and expected to stay small in
 ---
 
 ## 10 · Changelog
+
+### Amendment (2026-12-09) — composed with core v1.2.0
+
+- `playlist_with_extension.json` and `playlist_item_with_extension.json` now reference DP-1 core **v1.2.0** (`schemas/v1.2.0/playlist.json`), so a rated document may carry `provenance.contract.chainId` (core §6). The two `*_with_playlists_extension.json` schemas follow through the Playlist Extension's composed schemas.
+- Additive: every document valid before this amendment stays valid. No field of this extension changed, no `$id` changed, and it remains **v0.1.0** (draft).
 
 ### v0.1.0 (2026-09-14)
 

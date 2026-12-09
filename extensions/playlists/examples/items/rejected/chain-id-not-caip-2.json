@@ -1,0 +1,16 @@
+{
+  "id": "0f3b6f0e-5a1c-4c58-9d5e-7c2a4be1a001",
+  "title": "Chromie Squiggle #0",
+  "source": "https://example.com/art/work/index.html",
+  "duration": 300,
+  "license": "open",
+  "provenance": {
+    "type": "onChain",
+    "contract": {
+      "chain": "other",
+      "chainId": "42161",
+      "standard": "other",
+      "address": "7EYnhQoR9YM3N7UoaKRoA44Uy8JeaZV3qyouov87awMs"
+    }
+  }
+}

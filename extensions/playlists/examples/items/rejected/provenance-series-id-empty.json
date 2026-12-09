@@ -11,6 +11,7 @@
     "type": "onChain",
     "contract": {
       "chain": "evm",
+      "chainId": "eip155:1",
       "standard": "erc721",
       "address": "0x1234567890abcdef1234567890abcdef12345678",
       "seriesId": "",

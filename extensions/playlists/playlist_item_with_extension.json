@@ -5,7 +5,7 @@
   "description": "Validates a single playlist item against core PlaylistItem plus optional playlists-extension fields (note, displayAt, inlineManifest). The overlay is referenced from the extension fragment rather than copied, so this schema and playlist_with_extension.json always enforce the same per-item fields. Used when accepting dynamicQuery items under the playlists extension.",
   "allOf": [
     {
-      "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/playlist.json#/$defs/PlaylistItem"
+      "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/PlaylistItem"
     },
     {
       "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/$defs/PlaylistItemExtension"
