@@ -1065,7 +1065,7 @@ Current version: **0.2.0**
 - What changes for documents: `provenance.contract` and `provenance.dependencies[]` accept `chainId`, checked for CAIP-2 shape and agreement with `chain` (core §6 "Network"). Nothing else. Additive: every document valid before this amendment stays valid.
 - An indexer answering a `dynamicQuery` **SHOULD** return `chainId` on each item's contract; §4 and §6.2 examples select it. A player **MUST NOT** fill in a network the response does not state (core §6).
 - `bundles/playlist-core-v1.1.0.json` is kept, frozen with the core release it mirrors, and no longer referenced.
-- Examples: `examples/items/item-on-arbitrum-with-chain-id.json`, `item-on-tezos-with-chain-id.json`, `item-other-chain-with-chain-id.json` and `item-legacy-evm-without-chain-id.json` (still valid); eight single-constraint fixtures under `examples/items/rejected/` (`chain-id-*`, `dependency-chain-id-*`). Existing `evm` examples gained `chainId`.
+- Examples: `examples/items/item-on-arbitrum-with-chain-id.json`, `item-on-tezos-with-chain-id.json`, `item-other-chain-with-chain-id.json`, `item-on-bitmark-without-chain-id.json` and `item-legacy-evm-without-chain-id.json` (still valid); ten single-constraint fixtures under `examples/items/rejected/` (`chain-id-*`, `dependency-chain-id-*`). Existing `evm` examples gained `chainId`.
 - No `$id` of this extension changed, and it remains **v0.2.0** (draft).
 
 ### Amendment (2026-11-09) — satellites

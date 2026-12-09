@@ -1,0 +1,15 @@
+{
+  "id": "0f3b6f0e-5a1c-4c58-9d5e-7c2a4be1a001",
+  "title": "Work on Bitmark, which carries no chainId",
+  "source": "https://example.com/art/work/index.html",
+  "duration": 300,
+  "license": "open",
+  "provenance": {
+    "type": "onChain",
+    "contract": {
+      "chain": "bitmark",
+      "address": "bitmark-property-id-placeholder",
+      "tokenId": "1"
+    }
+  }
+}

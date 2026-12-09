@@ -207,7 +207,7 @@ Each `PlaylistItem` **MAY** embed a `provenance` object that links the rendered 
 | `other`   | Any other CAIP-2 id; this is how a network outside both families is named | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`                                |
 | `bitmark` | Omit: the family has one network and no registered CAIP-2 namespace    |                                                                          |
 
-**Agreement.** `chainId` **MUST NOT** appear without `chain`, and its namespace **MUST** agree with it: `eip155:*` only with `evm`, `tezos:*` only with `tezos`. An alias in place of the reference — `tezos:mainnet`, `eip155:arbitrum` — is not a chain id. A document that breaks any of these is invalid, and the schema refuses it.
+**Agreement.** `chainId` **MUST NOT** appear without `chain`, and its namespace **MUST** agree with it: `eip155:*` only with `evm`, `tezos:*` only with `tezos`, and none at all with `bitmark`. An alias in place of the reference — `tezos:mainnet`, `eip155:arbitrum` — is not a chain id. A document that breaks any of these is invalid, and the schema refuses it.
 
 **Producers.** A document that declares `dpVersion` 1.2.0 or later **MUST** carry `chainId` on every `contract` whose `chain` is `evm` and whose provenance `type` is `onChain` or `seriesRegistry`. It is **RECOMMENDED** for `tezos`, where it separates mainnet from a test network; for a `dependencies` entry; and for an `offChainURI` edition not yet minted, when the network it will mint on is known. A producer that cannot state the network of every such contract — one adding an item to a document it did not write, for instance — **MUST NOT** raise that document's `dpVersion` to 1.2.0. `chainId` is nonetheless valid under any `dpVersion`, and a producer **SHOULD** write it wherever it knows it.
 
@@ -479,7 +479,7 @@ A directory that implements Playlist Extension §3.7 leaves out every playlist i
 ## 16 · Changelog
 
 * **v1.2.0 (2026-12-09)** `provenance.contract` and each `provenance.dependencies[]` entry gain **`chainId`**, a CAIP-2 chain id naming the network a contract is on (§6 "Network"). `chain` was always a family (`evm`, `tezos`, …) and never named a network, so a contract on Base or Arbitrum One could not be expressed and consumers read `evm` as Ethereum mainnet. From this version:
-  * `chain` is the family only. `chainId` names the network; its namespace **MUST** agree with `chain` (`eip155:*` with `evm`, `tezos:*` with `tezos`), and it **MUST NOT** appear without `chain`.
+  * `chain` is the family only. `chainId` names the network; its namespace **MUST** agree with `chain` (`eip155:*` with `evm`, `tezos:*` with `tezos`, none with `bitmark`), and it **MUST NOT** appear without `chain`.
   * A document declaring `dpVersion` ≥ 1.2.0 **MUST** carry `chainId` on every `evm` contract of type `onChain` or `seriesRegistry`. A requirement on producers, stated in prose; the schema checks shape and agreement only.
   * A token is identified by (`chainId`, `address`, `tokenId`). Consumers **MUST NOT** key on `address` and `tokenId` alone.
   * Where `chainId` is absent the network is unspecified. Consumers **MUST NOT** read `evm` as Ethereum mainnet; they **MAY** try `eip155:1` as a legacy heuristic whose result is unverified and is never recorded as the item's network.
