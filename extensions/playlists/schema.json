@@ -41,7 +41,7 @@
       "type": "array",
       "description": "Editorial content about the playlist, such as articles, events and news, in the order to show them. References only: the content itself stays at the URL.",
       "items": {
-        "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json#/$defs/Link"
+        "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Link"
       }
     },
     "visibility": {
@@ -72,7 +72,7 @@
           "$ref": "#/$defs/DisplayAt"
         },
         "inlineManifest": {
-          "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json",
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json",
           "description": "A full DP-1 Ref Manifest document carried inline — same schema and validation as a manifest fetched via ref. When both are present, ref overrides inlineManifest."
         }
       }
@@ -129,7 +129,7 @@
       }
     },
     "Entity": {
-      "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json#/$defs/Entity",
+      "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
       "description": "The unified DP-1 Entity, defined once in the core Ref Manifest schema and shared with the channels extension and with metadata.artists[]"
     },
     "Satellite": {

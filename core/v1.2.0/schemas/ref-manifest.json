@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json",
+  "title": "DP-1 Ref Manifest",
+  "description": "Optional, data-only extension to DP-1 playlist items carrying structured metadata and playback control preferences",
+  "type": "object",
+  "required": ["refVersion", "id", "created", "locale"],
+  "properties": {
+    "refVersion": {
+      "type": "string",
+      "description": "Semantic version of the manifest schema",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "examples": ["0.1.0", "1.0.0", "1.2.0"]
+    },
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the manifest (for caching)",
+      "minLength": 1
+    },
+    "created": {
+      "type": "string",
+      "description": "RFC3339 timestamp when the manifest was created",
+      "format": "date-time"
+    },
+    "locale": {
+      "type": "string",
+      "description": "Default locale (ISO 639-1 language code)",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "default": "en"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "controls": {
+      "$ref": "#/$defs/Controls"
+    },
+    "i18n": {
+      "type": "object",
+      "description": "Localized text overrides for specific languages",
+      "additionalProperties": {
+        "$ref": "#/$defs/LocalizedMetadata"
+      }
+    }
+  },
+  "$defs": {
+    "Metadata": {
+      "type": "object",
+      "description": "Human-readable information for labeling, crediting, and exhibition",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Work title"
+        },
+        "artists": {
+          "type": "array",
+          "description": "List of artists who created the work",
+          "items": {
+            "$ref": "#/$defs/Artist"
+          }
+        },
+        "creditLine": {
+          "type": "string",
+          "description": "Copyright and credit information"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the work (one or two paragraphs)"
+        },
+        "medium": {
+          "type": "object",
+          "description": "What the work is made of: a type a catalog can filter on, and the lines its page shows beneath it.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Machine-readable medium type. Omitted where the producer does not know it.",
+              "enum": [
+                "image",
+                "video",
+                "audio",
+                "software",
+                "3d",
+                "animated-gif",
+                "pdf",
+                "text",
+                "other"
+              ]
+            },
+            "details": {
+              "type": "array",
+              "description": "How the medium reads on the work's page: one short line per fact, in display order — format with color and sound, dimensions, duration, technique, toolchain.",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "maxItems": 8
+            }
+          },
+          "additionalProperties": false
+        },
+        "tags": {
+          "type": "array",
+          "description": "Categorical tags for the work",
+          "items": {
+            "type": "string"
+          }
+        },
+        "thumbnails": {
+          "type": "object",
+          "description": "Thumbnail images at various sizes",
+          "properties": {
+            "small": {
+              "$ref": "#/$defs/Thumbnail"
+            },
+            "large": {
+              "$ref": "#/$defs/Thumbnail"
+            },
+            "xlarge": {
+              "$ref": "#/$defs/Thumbnail"
+            },
+            "default": {
+              "$ref": "#/$defs/Thumbnail"
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Thumbnail"
+          }
+        }
+      }
+    },
+    "Entity": {
+      "type": "object",
+      "description": "A person or organization named by a DP-1 document: an artist credited on a work, a curator or partner of a playlist or channel, a channel publisher, or the author of a note. One model for every place DP-1 names someone. Beyond name, the fields are a profile snapshot taken when the document was authored; consumers MAY overlay fresher registry data keyed by addresses or key.",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name. Required but MAY be empty: wallet-based publishers can emit the signing identity with an empty name. Consumers MUST NOT reject a document because a name is empty; display SHOULD fall back to the key."
+        },
+        "key": {
+          "type": "string",
+          "description": "Verifiable identity in DID format. Informational only: signatures carry their own kid, and this field is never used to verify them.",
+          "pattern": "^did:[a-z]+:.+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the entity"
+        },
+        "url": {
+          "type": "string",
+          "description": "Legacy single profile URL (deprecated). Use links[] instead; when both are present, url MUST equal the url of a links[] entry of type \"website\" or \"profile\".",
+          "format": "uri",
+          "deprecated": true
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the entity where its position does not already say it. Omitted, the role follows the position: metadata.artists[] is artist, curators[] is curator, publisher is publisher. A consumer that does not read role treats the entity by its position.",
+          "enum": ["artist", "curator", "partner", "sponsor", "publisher", "other"]
+        },
+        "location": {
+          "type": "string",
+          "description": "Where the person or organization is based, as free text (for example a city and country)",
+          "minLength": 1
+        },
+        "addresses": {
+          "type": "array",
+          "description": "Raw wallet addresses this producer attributes to the entity (0x... EVM, tz1|tz2|tz3|tz4... Tezos). Contract addresses (Tezos KT1..., EVM collection contracts) name a collection, not a person, and MUST NOT be listed; see provenance.contract. The only field consumers MAY use to correlate an entity across producers. A signed claim of the producer, not a fact: a wallet may be shared, and overlap between two producers' lists does not by itself make one entity.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "avatar": {
+          "$ref": "#/$defs/Thumbnail",
+          "description": "Portrait or profile image of the entity"
+        },
+        "biographies": {
+          "type": "array",
+          "description": "Biographical texts in the producer's order of preference; the first entry is the one to show when only one fits",
+          "items": {
+            "$ref": "#/$defs/Biography"
+          }
+        },
+        "links": {
+          "type": "array",
+          "description": "External profile links",
+          "items": {
+            "$ref": "#/$defs/Link"
+          }
+        }
+      }
+    },
+    "Artist": {
+      "$ref": "#/$defs/Entity",
+      "description": "An artist credited on the work. Same model as every other Entity; the name is kept so existing references resolve."
+    },
+    "Biography": {
+      "type": "object",
+      "description": "One biographical text with optional attribution",
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Plain text, no markup.",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "description": "Name of the publication or platform the text comes from"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "URL of the source the text comes from",
+          "format": "uri"
+        }
+      }
+    },
+    "Link": {
+      "type": "object",
+      "description": "External link, from an entity's profile or from a playlist",
+      "required": ["type", "url"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Kind of destination. profile: the producer's own page about this entity. publication: writing by or about the entity. article, event, news: editorial content about a playlist.",
+          "enum": ["website", "twitter", "instagram", "profile", "publication", "article", "event", "news", "other"]
+        },
+        "url": {
+          "type": "string",
+          "description": "Full URL, never a bare handle, so players need no per-network URL rules",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable label for the destination, such as a publication or article title",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "description": "RFC3339 timestamp the linked content refers to, such as when an article was published or when an event starts",
+          "format": "date-time"
+        },
+        "thumbnail": {
+          "$ref": "#/$defs/Thumbnail",
+          "description": "Representative image for the destination: an article's cover, a video's still, a publication's jacket. The same Thumbnail shape used everywhere else in DP-1, so a consumer that already renders one needs no new code."
+        },
+        "authors": {
+          "type": "array",
+          "description": "Who wrote or presented the linked content, credited the way metadata.artists[] credits a work. A producer that holds one joined credit line emits a single entry carrying it, as it would for a collaboration.",
+          "items": {
+            "$ref": "#/$defs/Entity"
+          }
+        }
+      }
+    },
+    "Thumbnail": {
+      "type": "object",
+      "description": "Thumbnail image specification",
+      "required": ["uri"],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "description": "URI to the thumbnail image (content-addressed preferred)",
+          "format": "uri"
+        },
+        "w": {
+          "type": "integer",
+          "description": "Intrinsic image width in pixels. Optional: producers that only hold a bare thumbnail URL omit it rather than guess.",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "description": "Intrinsic image height in pixels. Optional: producers that only hold a bare thumbnail URL omit it rather than guess.",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "description": "SHA-256 hash of the image file",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "Controls": {
+      "type": "object",
+      "description": "Display preferences, safety constraints and device permissions",
+      "properties": {
+        "display": {
+          "$ref": "#/$defs/DisplayControls"
+        },
+        "safety": {
+          "$ref": "#/$defs/SafetyControls"
+        },
+        "permissions": {
+          "type": "array",
+          "description": "Device capabilities the work needs to run as intended. A player that cannot grant one SHOULD NOT start the work silently; it SHOULD show why the work cannot play.",
+          "items": {
+            "type": "string",
+            "enum": ["camera", "microphone"]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "DisplayControls": {
+      "type": "object",
+      "description": "Display preference settings",
+      "properties": {
+        "scaling": {
+          "type": "string",
+          "description": "How to scale the artwork in the viewport",
+          "enum": ["fit", "fill", "stretch", "auto"]
+        },
+        "margin": {
+          "description": "Margin around artwork (number in px, string supports %, vw, vh)",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d+)?(px|%|vw|vh)$"
+            }
+          ],
+          "default": "0px"
+        },
+        "background": {
+          "type": "string",
+          "description": "Background color (hex/RGB) or 'transparent'",
+          "default": "#000000",
+          "oneOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            {
+              "const": "transparent"
+            }
+          ]
+        },
+        "autoplay": {
+          "type": "boolean",
+          "description": "Attempt to start playback automatically",
+          "default": true
+        },
+        "loop": {
+          "type": "boolean",
+          "description": "Repeat automatically",
+          "default": false
+        },
+        "imageRendering": {
+          "type": "string",
+          "description": "How raster images are resampled when scaled. \"pixelated\" keeps hard pixel edges (nearest-neighbor), for pixel art and bitmaps; \"auto\" lets the player smooth. Independent of scaling, which decides how the artwork fits",
+          "enum": ["auto", "pixelated"]
+        },
+        "interaction": {
+          "type": "object",
+          "description": "Interaction settings",
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "description": "Allowed keyboard keys (W3C UI Events code values)",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "mouse": {
+              "type": "object",
+              "description": "Mouse interaction settings",
+              "properties": {
+                "click": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "scroll": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "drag": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "hover": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "SafetyControls": {
+      "type": "object",
+      "description": "Safety constraints for resource usage",
+      "properties": {
+        "orientation": {
+          "type": "array",
+          "description": "Allowed screen orientations",
+          "items": {
+            "type": "string",
+            "enum": ["landscape", "portrait", "any"]
+          },
+          "default": ["any"]
+        },
+        "maxCpuPct": {
+          "type": "integer",
+          "description": "Maximum CPU usage percentage",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 90
+        },
+        "maxMemMB": {
+          "type": "integer",
+          "description": "Maximum memory usage in megabytes",
+          "minimum": 1,
+          "default": 1024
+        }
+      }
+    },
+    "LocalizedMetadata": {
+      "type": "object",
+      "description": "Localized text overrides",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Localized work title"
+        },
+        "description": {
+          "type": "string",
+          "description": "Localized description"
+        },
+        "creditLine": {
+          "type": "string",
+          "description": "Localized credit line"
+        }
+      }
+    }
+  }
+}

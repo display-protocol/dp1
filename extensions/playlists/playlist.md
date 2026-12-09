@@ -83,7 +83,7 @@ These extensions enable playlists to transition from static collections to live,
   "dynamicQuery": {
     "profile": "graphql-v1",
     "endpoint": "https://indexer.example.com/graphql",
-    "query": "query { works(seriesId: {{series_id}}) { id title source duration provenance { contract { chain address tokenId } } } }",
+    "query": "query { works(seriesId: {{series_id}}) { id title source duration provenance { contract { chain chainId address tokenId } } } }",
     "responseMapping": {
       "itemsPath": "data.works",
       "itemSchema": "dp1/1.0"
@@ -109,7 +109,7 @@ These extensions enable playlists to transition from static collections to live,
 | `visibility` | string | OPTIONAL | Whether directories may list the playlist: `public` (default when absent) or `unlisted`. See §3.7. |
 | `satellites` | array of `$defs/Satellite` | OPTIONAL | Smaller playlists published around this one, named here on the parent and rendered as sections of this playlist's page. Does not affect `channel.playlists[]` membership or ordering. See §3.8. |
 
-Playlist items **MAY** include an optional `note` field with the same object shape; when present, players **SHOULD** show that intermission **before loading that item** (after any prior item or intermission). Items **MAY** also include an optional top-level `displayAt` datetime (same level as `source`, **not** inside `display`). These fields are **not** part of canonical DP-1 core; they are defined only by this extension. In JSON Schema, item-level `note` and `displayAt` are validated by an **`allOf` overlay**: `extensions/playlists/schema.json` adds optional `properties.items.items.properties.note` and `properties.items.items.properties.displayAt` (see Appendix A), composed with `extensions/playlists/bundles/playlist-core-v1.1.0.json` via `playlist_with_extension.json`—the bundle’s `PlaylistItem` definition is not forked for these fields.
+Playlist items **MAY** include an optional `note` field with the same object shape; when present, players **SHOULD** show that intermission **before loading that item** (after any prior item or intermission). Items **MAY** also include an optional top-level `displayAt` datetime (same level as `source`, **not** inside `display`). These fields are **not** part of canonical DP-1 core; they are defined only by this extension. In JSON Schema, item-level `note` and `displayAt` are validated by an **`allOf` overlay**: `extensions/playlists/schema.json` adds optional `properties.items.items.properties.note` and `properties.items.items.properties.displayAt` (see Appendix A), composed with `extensions/playlists/bundles/playlist-core-v1.2.0.json` via `playlist_with_extension.json`—the bundle’s `PlaylistItem` definition is not forked for these fields.
 
 **`openAt` is not displayAt Scheduling.** §3.5 is an item-level mechanism: it activates only when the current playlist's item list contains at least one item with a `displayAt`, and it governs which items are eligible to play right now. A playlist's own `openAt` sits one level up and means something simpler — the real-world date the playlist's subject became public — and participates in none of that: it triggers no activation, gates no item, starts no timer. The two fields share a wire shape (`$defs/DisplayAt`: local or absolute datetime, date-only rejected) because they are both dates DP-1 needs to parse the same way, not because they are the same mechanism. A consumer that implements §3.5 and sees a playlist-level `openAt` **MUST NOT** treat it as a scheduling input.
 
@@ -400,7 +400,7 @@ See also `extensions/playlists/examples/daily-by-display-at.json` (same item ord
 
 ### 3.6 Inline Manifest
 
-The **`inlineManifest`** field carries a **DP-1 Ref Manifest document inline on a `PlaylistItem`**, as an alternative to hosting it behind `ref`. It introduces **no new schema**: the value is a complete Ref Manifest (see [ref-manifest.md](../../core/v1.1.0/ref-manifest.md)) and **MUST** validate against the same schema (`schemas/v1.1.0/ref-manifest.json`) as a remote manifest. One standardized document, two carriage options.
+The **`inlineManifest`** field carries a **DP-1 Ref Manifest document inline on a `PlaylistItem`**, as an alternative to hosting it behind `ref`. It introduces **no new schema**: the value is a complete Ref Manifest (see [ref-manifest.md](../../core/v1.2.0/ref-manifest.md)) and **MUST** validate against the same schema (`schemas/v1.2.0/ref-manifest.json`) as a remote manifest. One standardized document, two carriage options.
 
 **Motivation:** Ref manifests carry the standardized metadata block (title, `artists[]`, `creditLine`, …) that players use for labeling and crediting. Playlists built locally (e.g. by `ff-cli`) have nowhere to host a `ref`, which in practice left their items without structured metadata. Inline carriage closes that gap without inventing a parallel metadata concept.
 
@@ -935,6 +935,7 @@ type ProvenanceBlock {
 
 type ContractInfo {
   chain: String!
+  chainId: String   # CAIP-2, e.g. "eip155:8453"; see core §6
   standard: String
   address: String
   seriesId: Int
@@ -1058,6 +1059,15 @@ Current version: **0.2.0**
 
 ## 11 · Changelog
 
+### Amendment (2026-12-09) — composed with core v1.2.0
+
+- The composed schemas now build on DP-1 core **v1.2.0**: `playlist_with_extension.json` composes the new `bundles/playlist-core-v1.2.0.json`, `playlist_item_with_extension.json` references `schemas/v1.2.0/playlist.json#/$defs/PlaylistItem`, and `schema.json` references the Ref Manifest (`$defs/Entity`, `$defs/Link`, the `inlineManifest` document) at `schemas/v1.2.0/ref-manifest.json`, whose content is that of v1.1.0.
+- What changes for documents: `provenance.contract` and `provenance.dependencies[]` accept `chainId`, checked for CAIP-2 shape and agreement with `chain` (core §6 "Network"). Nothing else. Additive: every document valid before this amendment stays valid.
+- An indexer answering a `dynamicQuery` **SHOULD** return `chainId` on each item's contract; §4 and §6.2 examples select it. A player **MUST NOT** fill in a network the response does not state (core §6).
+- `bundles/playlist-core-v1.1.0.json` is kept, frozen with the core release it mirrors, and no longer referenced.
+- Examples: `examples/items/item-on-arbitrum-with-chain-id.json`, `item-on-tezos-with-chain-id.json`, `item-other-chain-with-chain-id.json` and `item-legacy-evm-without-chain-id.json` (still valid); eight single-constraint fixtures under `examples/items/rejected/` (`chain-id-*`, `dependency-chain-id-*`). Existing `evm` examples gained `chainId`.
+- No `$id` of this extension changed, and it remains **v0.2.0** (draft).
+
 ### Amendment (2026-11-09) — satellites
 
 - Documented optional playlist-level **`satellites`** (§3.8): an array of `$defs/Satellite` (`playlist` URI and `kind`, both required; optional `title`, `note`) naming smaller playlists published around this one — a burn record, a memento run, a catalog or launch-party edition — so a consumer that implements this section renders each as a labeled section of this playlist's page instead of as a show of its own.
@@ -1079,7 +1089,7 @@ Current version: **0.2.0**
 - Documented optional playlist-level **`links[]`** (§3.3.1): editorial content about the playlist — articles, events, news — in the order to show it. References only; the content stays at the URL. Each entry is the core `$defs/Link`, which gains `profile`, `publication`, `article`, `event` and `news` types and optional `title`, `date`, `thumbnail` and `authors`, so a consumer draws a card from the entry alone without fetching the page behind it.
 - Documented optional playlist-level **`openAt`** (§3.4): when the playlist's own subject became public, such as an exhibition's opening. It reuses `$defs/DisplayAt`'s wire shape for one date format, but it is **not** part of §3.5 displayAt Scheduling: it sets no eligibility, starts no timer and causes no activation. It is distinct from `created`, which is the document's issuance time and churns on re-export.
 - `note` gains optional **`title`** (1–200 characters) and **`author`** (an Entity). Omitting `author` means the note is the curators' own.
-- Additive for documents, following the Note, Inline Manifest and Visibility precedent (see §8.1): every playlist valid before this amendment stays valid, and none of the new fields asks a conforming player to do anything it did not do before. Two costs land on consumers rather than producers. A validator built on the previous shape rejects a playlist that uses a keyless curator or a new `Link.type` — the price of the loosening. And `schema.json` has referenced the core Ref Manifest since v0.2.0, but now does so for `Entity` and `Link` as well, so a validator must resolve `https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json` to compile it.
+- Additive for documents, following the Note, Inline Manifest and Visibility precedent (see §8.1): every playlist valid before this amendment stays valid, and none of the new fields asks a conforming player to do anything it did not do before. Two costs land on consumers rather than producers. A validator built on the previous shape rejects a playlist that uses a keyless curator or a new `Link.type` — the price of the loosening. And `schema.json` has referenced the core Ref Manifest since v0.2.0, but now does so for `Entity` and `Link` as well, so a validator must resolve `https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json` to compile it.
 - JSON: `extensions/playlists/schema.json` (`openAt`, `links`, `note.title`, `note.author`, `$defs/Entity`) and `extensions/playlists/bundles/playlist-core-v1.1.0.json` (mirrors the core edits). Examples: `examples/exhibition-with-curators-note-and-links.json`, `examples/items/item-with-entity-links-and-permissions.json`, `examples/items/item-with-medium.json`, and eight single-field mutations under `examples/items/rejected/`.
 - No `$id` changed, and the extension remains **v0.2.0** (draft).
 
@@ -1197,13 +1207,13 @@ Canonical machine-readable schema: `extensions/playlists/schema.json`. The fragm
     "curators": {
       "type": "array",
       "items": {
-        "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json#/$defs/Entity"
+        "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity"
       }
     },
     "links": {
       "type": "array",
       "items": {
-        "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json#/$defs/Link"
+        "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Link"
       }
     },
     "summary": {
@@ -1310,7 +1320,7 @@ Canonical machine-readable schema: `extensions/playlists/schema.json`. The fragm
           "maxLength": 200
         },
         "author": {
-          "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json#/$defs/Entity"
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity"
         }
       }
     },

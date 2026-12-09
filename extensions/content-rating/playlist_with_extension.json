@@ -4,7 +4,7 @@
   "title": "DP-1 Playlist with content-rating extension (composed)",
   "description": "Validates a full core playlist plus optional per-item contentRating and contentReasons fields.",
   "allOf": [
-    { "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/playlist.json" },
+    { "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json" },
     { "$ref": "https://dp1.feralfile.com/extensions/content-rating/v0.1.0/schema.json" }
   ]
 }

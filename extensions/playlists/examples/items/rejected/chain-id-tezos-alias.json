@@ -1,0 +1,17 @@
+{
+  "id": "0f3b6f0e-5a1c-4c58-9d5e-7c2a4be1a001",
+  "title": "Chromie Squiggle #0",
+  "source": "https://example.com/art/work/index.html",
+  "duration": 300,
+  "license": "open",
+  "provenance": {
+    "type": "onChain",
+    "contract": {
+      "chain": "tezos",
+      "chainId": "tezos:mainnet",
+      "standard": "fa2",
+      "address": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+      "tokenId": "152"
+    }
+  }
+}
