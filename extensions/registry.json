@@ -1,8 +1,8 @@
 {
   "title": "DP-1 Extension Registry",
   "description": "Official registry of DP-1 protocol extensions",
-  "version": "1.0.10",
-  "lastUpdated": "2026-11-09T00:00:00Z",
+  "version": "1.0.11",
+  "lastUpdated": "2026-12-09T00:00:00Z",
   "extensions": [
     {
       "id": "channels",
@@ -107,6 +107,16 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.0.11",
+      "date": "2026-12-09T00:00:00Z",
+      "changes": [
+        "Core v1.2.0: provenance.contract and each provenance.dependencies[] entry gain chainId, a CAIP-2 chain id naming the network a contract is on. chain stays the family and never names a network, so evm is no longer read as Ethereum mainnet. The schema checks the CAIP-2 shape, that chain sits beside chainId, and that the namespace agrees with the family (eip155 with evm, tezos with tezos, none with bitmark). Core §6 adds the producer rule from dpVersion 1.2.0, token identity as (chainId, address, tokenId), and the unspecified-network rule for documents without chainId. Additive: every v1.1.0 document stays valid. Schemas published under https://dp1.feralfile.com/schemas/v1.2.0/; core/v1.1.0 is frozen.",
+        "Playlist extension: composed schemas now build on core v1.2.0 (new bundles/playlist-core-v1.2.0.json; playlist_item_with_extension.json and the Ref Manifest references move to the v1.2.0 $id). bundles/playlist-core-v1.1.0.json is kept, frozen and unreferenced. Status remains draft v0.2.0 with its $id unchanged, per playlist.md §8.1, and recorded as a dated amendment in its §11.",
+        "Content-rating extension: playlist_with_extension.json and playlist_item_with_extension.json reference core v1.2.0. Status remains draft v0.1.0 with its $id unchanged, recorded as a dated amendment in content-rating.md §10.",
+        "Channel extension: unchanged at v1.1.0; it still references the v1.1.0 Ref Manifest $defs/Entity, whose content v1.2.0 carries over unchanged."
+      ]
+    },
     {
       "version": "1.0.10",
       "date": "2026-11-09T00:00:00Z",
