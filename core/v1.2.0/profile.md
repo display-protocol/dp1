@@ -160,7 +160,7 @@ A host can serve an old version that still verifies. A consumer that holds an ac
 
 ### 4.5 Applying an accepted profile
 
-An accepted profile replaces the inline Entity's description as a whole:
+The inline Entity is the offline copy of the profile its `ref` names, as an item's `inlineManifest` is of its `ref`. Once a profile is fetched and accepted (§4.2), it takes absolute precedence and replaces the inline Entity's description as a whole:
 
 - **Descriptive members** (`name`, `location`, `avatar`, `biographies`, `links`, and any such member added later) come from the profile alone. A member the profile omits is absent; it is not filled in from the inline entry. A consumer never shows a mix of the two. An empty `name` in the profile is shown as Ref Manifest §4.2 says for any empty name, by falling back to the key.
 - `role`, `id` and `key` stay as the referring document wrote them.
