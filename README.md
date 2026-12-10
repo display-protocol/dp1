@@ -55,6 +55,7 @@ dp1 playlist validate ./playlist.json --json
 
 - Core specification: [`core/v1.2.0/spec.md`](core/v1.2.0/spec.md)
 - Ref manifest specification: [`core/v1.2.0/ref-manifest.md`](core/v1.2.0/ref-manifest.md)
+- Profile specification (draft): [`core/v1.2.0/profile.md`](core/v1.2.0/profile.md)
 - Extension registry: [`extensions/registry.json`](extensions/registry.json)
 - Feed server and OpenAPI: [display-protocol/dp1-feed-v2](https://github.com/display-protocol/dp1-feed-v2) — [`api/openapi.yaml`](https://github.com/display-protocol/dp1-feed-v2/blob/main/api/openapi.yaml)
 - CLI: [display-protocol/dp1-cli](https://github.com/display-protocol/dp1-cli) — [`docs/cli_design.md`](https://github.com/display-protocol/dp1-cli/blob/main/docs/cli_design.md)

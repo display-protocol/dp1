@@ -26,6 +26,7 @@
 | **Capsule (`*.dp1c`)**          | Tar+Zstd container bundling a playlist with its immutable asset tree \+ optional engine layer.                                                                                                                                                          |
 | **Player**                      | Software or device capable of rendering a DP‑1 playlist.                                                                                                                                                                                                |
 | **Feed Operator**               | Entity hosting and signing a playlist endpoint.                                                                                                                                                                                                         |
+| **Profile**                     | A signed, updatable description of one person or organization, which an Entity names with `ref`. See [profile.md](profile.md).                                                                                                                          |
 
 ---
 
@@ -107,6 +108,10 @@ See §4.
 ### 3.4 Metadata/controls manifest
 
 See [document](ref-manifest.md)
+
+### 3.5 Profile (draft)
+
+A person or organization a document names (an Entity) **MAY** point with `ref` to a signed, updatable Profile. The inline Entity stays valid and is the fallback. See [document](profile.md).
 
 ---
 
@@ -477,6 +482,8 @@ A directory that implements Playlist Extension §3.7 leaves out every playlist i
 ---
 
 ## 16 · Changelog
+
+* **Editorial (2026-12-10)** Draft **Profile** document ([profile.md](profile.md), `schemas/profile.json`, `profileVersion` 0.1.0): a signed, updatable description of one person or organization, with acceptance and precedence rules. Ref Manifest refVersion 1.4.0: `Entity` gains optional `ref` pointing to one, not hash-pinned. Additive: no playlist field or signature rule changes, every document valid before stays valid, and a consumer that ignores `ref` shows the inline Entity. A `ref` member on an Entity that is not a string, previously unchecked, is now invalid. Published in place under v1.2.0 with no `$id` change for existing schemas; the new schema has its own `$id` (`https://dp1.feralfile.com/schemas/v1.2.0/profile.json`).
 
 * **v1.2.0 (2026-12-09)** `provenance.contract` and each `provenance.dependencies[]` entry gain **`chainId`**, a CAIP-2 chain id naming the network a contract is on (§6 "Network"). `chain` was always a family (`evm`, `tezos`, …) and never named a network, so a contract on Base or Arbitrum One could not be expressed and consumers read `evm` as Ethereum mainnet. From this version:
   * `chain` is the family only. `chainId` names the network; its namespace **MUST** agree with `chain` (`eip155:*` with `evm`, `tezos:*` with `tezos`, none with `bitmark`), and it **MUST NOT** appear without `chain`.

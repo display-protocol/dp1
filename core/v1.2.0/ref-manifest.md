@@ -60,6 +60,7 @@ Carries human-readable information used for labeling, crediting, and exhibition.
       "name": "Artist Name",
       "id": "",                               // identifies exactly one artist when non-empty (see §4.2)
       "addresses": ["0x…", "tz1…"],           // the only cross-producer identity
+      "ref": "https://.../profile.json",      // optional signed profile, not hash-pinned (1.4.0)
       "avatar": { "uri": "ipfs://.../avatar.jpg", "sha256": "..." },
       "biographies": [ { "text": "One paragraph...", "source": "Publisher", "sourceUrl": "https://..." } ],
       "location": "City, Country",
@@ -108,7 +109,7 @@ page today.
 
 An artist entry is an **Entity**: the one model DP-1 uses wherever a document names someone. As of refVersion 1.2.0 the same model is used for `curators[]` and `note.author` in the Playlists extension and for `curators[]` and `publisher` in the Channels extension, so an artist, a curator, a partner and a publisher carry the same fields. It is defined once, as `$defs/Entity` in `schemas/ref-manifest.json`; `$defs/Artist` refers to it so existing references keep resolving.
 
-Only `name` is required. `addresses`, `avatar`, `biographies` and `links` were added in refVersion 1.1.0, and `key`, `role` and `location` in 1.2.0; together with `id` and `url` they describe the person or organization rather than the work, so they carry a different contract from the rest of the block.
+Only `name` is required. `addresses`, `avatar`, `biographies` and `links` were added in refVersion 1.1.0, `key`, `role` and `location` in 1.2.0, and `ref` in 1.4.0; together with `id` and `url` they describe the person or organization rather than the work, so they carry a different contract from the rest of the block.
 
 | Field | Contract |
 |:------|:---------|
@@ -121,11 +122,12 @@ Only `name` is required. `addresses`, `avatar`, `biographies` and `links` were a
 | `avatar` | A `Thumbnail` (§4): `uri` required, `w`/`h`/`sha256` optional. |
 | `biographies` | Ordered by the producer's preference; when only one fits, show the first. `text` is plain text with no markup. `source`/`sourceUrl` attribute where the text was taken from and are omitted when unknown. |
 | `links` | `type` is one of `website`, `twitter`, `instagram`, `profile`, `publication`, `article`, `event`, `news`, `other`; any other value is invalid, so a destination the enumeration does not name is written as `other`. `profile` is the producer's own page about the entity — the page a consumer links a name to; `publication` is writing by or about the entity. `url` is always a full URL, never a bare handle, so players carry no per-network URL rules. Optional `title` labels the destination and optional `date` (RFC 3339 date-time) dates it, such as a publication's release. Optional `thumbnail` is a representative image for the destination — an article's cover, a video's still — as the same `Thumbnail` object used for `avatar` and `metadata.thumbnails`, so a consumer renders it with the code it already has. Optional `authors` credits who wrote or presented it, as Entity entries, the way `metadata.artists[]` credits a work. |
+| `ref` | **Optional** absolute URI of a signed profile of this entity ([Profile](profile.md)). Unlike an item's `ref` it has no `refHash`: the profile is meant to change, and its own signature protects it. A consumer that does not resolve it, or does not accept what it finds, uses the inline members. |
 | `url` | **Deprecated as of 1.1.0.** The 1.0.0 single profile URL. It remains valid for backward compatibility but **SHOULD NOT** be emitted by new manifests; write a `links` entry of type `website` or `profile` instead. A producer that still emits both **MUST** keep `url` equal to that entry. Consumers read `links` first and fall back to `url` only when `links` is absent or empty. |
 
 **Identity is a claim, not a fact.** `addresses` is covered by whatever signs or hashes the manifest, so it is exactly as trustworthy as its producer. A wallet may be shared — collectives, studios and collaborative mints all mint from one address — so two producers whose lists overlap on an address have **not** thereby described one artist. Consumers **MUST NOT** merge two artist records solely because their `addresses` intersect; they combine the producer's claim with their own registry and with the trust they extend to that producer. What `addresses` does settle is attribution of *this work* to *this entry*: a consumer that indexes works by wallet **MAY** list the work under every artist record its own registry holds for that wallet — two records that share a wallet each receive the work; they are not thereby merged into one.
 
-**Profile fields are a snapshot.** Avatar, biographies and links change independently of the work and of the manifest that pins them. They are the offline fallback, not the source of truth: consumers **MAY** replace them with fresher data from a registry keyed by `addresses` whenever one is reachable, and producers **SHOULD NOT** reissue a manifest solely because a profile field drifted.
+**Profile fields are a snapshot.** Avatar, biographies and links change independently of the work and of the manifest that pins them. They are the offline fallback, not the source of truth: consumers **MAY** replace them with fresher data — from the profile `ref` names, under the acceptance rules of [profile.md](profile.md) §4.2, or from a registry keyed by `addresses` — and producers **SHOULD NOT** reissue a manifest solely because a profile field drifted.
 
 ---
 
@@ -255,8 +257,9 @@ Players must remain fully functional even when manifests are unavailable.
 
 * Never execute or import code from a manifest.
 * Treat `ref` fields as untrusted input.
+* An Entity's `ref` is not hash-pinned; accept what it returns only under [profile.md](profile.md) §4.2.
 * Maintain player sandbox boundaries regardless of manifest content.
-* Hash-pin every non-content-addressed URI.
+* Hash-pin every non-content-addressed URI, except an Entity's `ref`.
 * Ignore or warn on out-of-range values instead of failing.
 
 ---
@@ -270,6 +273,7 @@ Field additions follow [Semantic Versioning 2.0](https://semver.org/):
 
 Players must ignore unknown fields from higher minor versions and continue playback.
 
+* **1.4.0** — Entity gains optional `ref`, the URI of a signed profile (§4.2; [profile.md](profile.md), draft). Additive and ignorable: a consumer that predates it shows the inline members. A `ref` member that is not a string, which was unchecked before, is now invalid.
 * **1.2.0** — One **Entity** model for every place DP-1 names someone (§4.2): artist entries gain `key`, `role` and `location`, and the Playlists and Channels extensions use the same model for curators, partners, publishers and note authors, so curators gain `avatar`, `biographies` and `links`. `Link.type` gains `profile`, `publication`, `article`, `event` and `news`, and `Link` gains optional `title`, `date`, `thumbnail` and `authors`. `controls` gains `permissions` and `controls.display` gains `imageRendering` (§5). Additive for manifests: every 1.1.0 manifest remains valid. For the extensions, `key` becomes optional on curators and publishers — a loosening that a validator built for the old shape rejects, so producers relying on keyless entities need consumers on the new schema. The same version adds `metadata.medium` — a `type` from a closed enumeration for filtering and `details[]` for the lines a work's page shows (§4.1) — which is additive and ignorable.
 * **1.1.0** — `metadata.artists[]` gains `addresses`, `avatar`, `biographies` and `links`; `id` is documented as producer-scoped; `url` is deprecated in favour of `links` (§4.2). Additive: every 1.0.0 manifest remains valid and a 1.0.0 consumer reads it unchanged. The one cost of the deprecation is that a 1.1.0 producer which follows the SHOULD NOT and omits `url` shows no profile link to a 1.0.0 consumer.
 

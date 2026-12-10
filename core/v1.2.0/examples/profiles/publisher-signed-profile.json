@@ -1,0 +1,27 @@
+{
+  "profileVersion": "0.1.0",
+  "updated": "2026-12-10T00:00:00Z",
+  "refs": [
+    "https://museum.example.org/profiles/studio-example.json"
+  ],
+  "entity": {
+    "name": "Studio Example",
+    "biographies": [
+      {
+        "text": "A studio of two.",
+        "source": "Example Art Museum",
+        "sourceUrl": "https://museum.example.org/studio-example"
+      }
+    ]
+  },
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6Mkf5rGMoatrSj1f4CyvuHBeXJELe9RPdzo2rqqC2DoEvwW",
+      "ts": "2026-12-10T00:00:00Z",
+      "payload_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "publisher",
+      "sig": "AAAA"
+    }
+  ]
+}

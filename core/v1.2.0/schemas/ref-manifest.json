@@ -10,7 +10,7 @@
       "type": "string",
       "description": "Semantic version of the manifest schema",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "examples": ["0.1.0", "1.0.0", "1.2.0"]
+      "examples": ["0.1.0", "1.0.0", "1.2.0", "1.4.0"]
     },
     "id": {
       "type": "string",
@@ -130,7 +130,7 @@
     },
     "Entity": {
       "type": "object",
-      "description": "A person or organization named by a DP-1 document: an artist credited on a work, a curator or partner of a playlist or channel, a channel publisher, or the author of a note. One model for every place DP-1 names someone. Beyond name, the fields are a profile snapshot taken when the document was authored; consumers MAY overlay fresher registry data keyed by addresses or key.",
+      "description": "A person or organization named by a DP-1 document: an artist credited on a work, a curator or partner of a playlist or channel, a channel publisher, or the author of a note. One model for every place DP-1 names someone. Beyond name, the fields are a profile snapshot taken when the document was authored; consumers MAY overlay fresher data from the signed profile named by ref (profile.md), or from a registry keyed by addresses or key.",
       "required": ["name"],
       "properties": {
         "name": {
@@ -145,6 +145,11 @@
         "id": {
           "type": "string",
           "description": "Unique identifier for the entity"
+        },
+        "ref": {
+          "type": "string",
+          "description": "URI of a signed profile of this entity (profile.md, schemas/profile.json). Not hash-pinned: the profile carries its own signature, so it can change without re-signing this document. The inline members are the fallback.",
+          "format": "uri"
         },
         "url": {
           "type": "string",

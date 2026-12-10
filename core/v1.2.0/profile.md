@@ -1,0 +1,248 @@
+# DP-1 Profile Specification (v0.1.0)
+
+*One signed, updatable description of a person or organization that any DP-1 document can point to.*
+
+**Profile version:** 0.1.0 (`profileVersion`)  
+**Status:** Draft, part of DP-1 core v1.2.0  
+**Schema:** [`schemas/profile.json`](schemas/profile.json)  
+**Published:** 2026-12-10
+
+---
+
+## 1 · Purpose & Scope
+
+A DP-1 document names people with the **Entity** model (Ref Manifest §4.2): artists, curators, partners, publishers, note authors. The name, portrait, biographies and links are copied into every document that names them. The copies are signed with those documents, so they drift apart and none of them can be corrected without re-signing.
+
+This document defines the **Profile**: a small signed document that describes one person or organization, and an optional `Entity.ref` that points to it.
+
+- Anyone can publish a profile and anyone can read one. No registry, operator or account is involved.
+- Where it lives is the publisher's choice: a feed, the publisher's own host, content-addressed storage.
+- A profile carries no role. Whether someone is an artist or a curator follows from where a document names them.
+- The inline Entity stays valid. It is what a consumer shows when it has no profile.
+
+### 1.1 Place in DP-1
+
+- **Core, beside the Ref Manifest.** The Profile is a core document. The Entity model (`$defs/Entity` in [`schemas/ref-manifest.json`](schemas/ref-manifest.json), prose in [Ref Manifest](ref-manifest.md) §4.2) gains the optional `ref` member that points to one.
+- **Transport:** DP-1 §8, narrowed by §4.1
+- **Signatures:** the DP-1 §7.1 signature object, over the profile itself (§5)
+- **Versioning:** `profileVersion`, independent of `dpVersion` and `refVersion`, as `refVersion` is for the Ref Manifest (§8)
+
+`Entity.ref` is **not** the playlist item's `ref`. An item's `ref` is pinned by `refHash` or a content address, so what it points to cannot change under the signature. A profile is meant to change: `Entity.ref` has no hash, and the profile's own signature protects it instead.
+
+### 1.2 What this document does not define
+
+- Proofs that several wallets belong to one person, including mutual wallet signatures. The format leaves room for them (§5.2).
+- Discovery: finding a profile that no document points to.
+- A feed API for storing or serving profiles.
+- A document-level list of entities.
+- How to withdraw a profile.
+
+---
+
+## 2 · Terminology
+
+| Term | Definition |
+|:-----|:-----------|
+| **Profile** | A signed JSON document describing one person or organization. |
+| **Referring entry** | An Entity, inside a DP-1 document, that carries `ref`. |
+| **Referring document** | The signed document whose signature covers the referring entry, directly or by pinning the manifest that holds it. |
+| **Subject** | The person or organization a profile describes. |
+| **Signer** | The DID in `signatures[].kid` of a signature that verifies. |
+| **Trusted publisher** | A signer the consumer has chosen to trust for profiles. How it chooses is its own policy. |
+
+---
+
+## 3 · Profile Document
+
+### 3.1 Example
+
+```json
+{
+  "profileVersion": "0.1.0",
+  "updated": "2026-12-07T00:00:00Z",
+  "refs": ["https://alice.example.com/profile.json"],
+  "entity": {
+    "name": "Alice Example",
+    "key": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+    "location": "City, Country",
+    "avatar": { "uri": "https://alice.example.com/avatar.jpg" },
+    "biographies": [ { "text": "One paragraph...", "source": "Alice Example" } ],
+    "links": [ { "type": "website", "url": "https://alice.example.com" } ]
+  },
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+      "ts": "2026-12-07T00:00:00Z",
+      "payload_hash": "sha256:<64 lowercase hex>",
+      "role": "subject",
+      "sig": "<base64url>"
+    }
+  ]
+}
+```
+
+### 3.2 Field reference
+
+| Field | Type | Required | Description |
+|:------|:-----|:---------|:------------|
+| `profileVersion` | string (SemVer) | **REQUIRED** | Version of this specification the document follows. |
+| `updated` | string (RFC 3339 date-time) | **REQUIRED** | When this version of the profile was written. Inside the signed bytes; orders versions (§4.4). |
+| `entity` | object (Entity) | **REQUIRED** | The description. The core Entity, without `role` or `ref`, both of which the schema refuses. |
+| `refs` | array of URIs | Conditional | The `ref` values this profile answers to. Required for the profile to be accepted through a URI that is not content-addressed (§4.2). |
+| `signatures` | array of objects | **REQUIRED** | Signature objects shaped as in DP-1 §7.1, with the Profile's own `role` values (§5.1). The legacy `signature` string is not used. |
+
+Inside `entity`, the Ref Manifest §4.2 contracts apply. `key`, when present, is the subject's DID. `id` is meaningful only to a producer and consumers ignore it. `addresses` are the wallets the signer attributes to the subject.
+
+A profile **SHOULD** stay under 64 KB uncompressed.
+
+---
+
+## 4 · Referring to a Profile
+
+### 4.1 `Entity.ref`
+
+`ref` is an optional absolute URI on any Entity.
+
+```json
+{
+  "name": "Alice Example",
+  "key": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+  "ref": "https://alice.example.com/profile.json"
+}
+```
+
+| Scheme | Consumer that resolves profiles | Note |
+|:-------|:--------------------------------|:-----|
+| `https` | **MUST** support | Updatable in place. |
+| `ipfs` | **SHOULD** support | Content-addressed: names one version for good. |
+| `ipns` | **SHOULD** support | Updatable. |
+| other | **MAY** support | On-chain addressing is left to a later definition. |
+
+A producer that wants updates to reach readers writes an updatable URI. It **SHOULD** still write the inline fields it has, and **SHOULD** write `key` when it points to a profile the subject signs, because that is what lets a consumer recognize the subject's signature (§4.3).
+
+Resolving profiles is optional. A consumer that does not, or cannot reach the URI, shows the inline Entity. A failed or rejected profile **MUST NOT** make the referring document invalid or delay playback.
+
+### 4.2 Accepting a profile
+
+A consumer **MUST** accept a fetched profile for a referring entry only when all of these hold:
+
+1. It validates against `schemas/profile.json`.
+2. At least one signature verifies (§5.1).
+3. **It answers to this address.** The entry's `ref`, compared character for character as written, appears in the profile's `refs`. This does not apply when `ref` is content-addressed (`ipfs`). Redirects do not change which string is compared.
+4. **The keys agree.** When the entry has a `key` and the profile has an `entity.key`, they are the same DID (compared as in §4.3), whoever signed.
+5. **Its signer counts for this entry.** At least one signer is one of those in §4.3.
+
+Otherwise the consumer uses the inline Entity.
+
+Condition 3 stops a host from answering with a different profile that the same signer wrote about someone else. Condition 4 stops a profile about one subject from being applied to an entry that names another key, for instance when a producer copies one `ref` onto two entries. Condition 5 is why the host is never what makes a profile trustworthy.
+
+### 4.3 Whose signature counts
+
+In this order of preference:
+
+1. **The subject.** The signer, the referring entry's `key` and the profile's `entity.key` are the same DID.
+2. **A trusted publisher.**
+3. **A signer of the referring document.** It already vouches for the inline Entity, so its profile is as good for this entry, and for nothing beyond it (§4.6).
+
+DIDs are compared as strings, except that the address in a `did:pkh:eip155` identifier is case-insensitive.
+
+A profile signed by its own `entity.key` proves only that the holder of that key wrote it. It does not prove that the holder is the person named: anyone can write any name beside their own key. It is the subject's signature only where something other than the profile ties that key to the person — the referring entry's `key`, or knowledge the consumer already holds.
+
+A profile whose signers are none of the three **MUST NOT** replace the inline Entity. A consumer **MAY** show it separately, attributed to its signer.
+
+### 4.4 Versions and caching
+
+A consumer **MAY** cache an accepted profile and **SHOULD** fetch it again from time to time; an update needs no change to any referring document.
+
+A host can serve an old version that still verifies. A consumer that holds an accepted profile **SHOULD NOT** replace it with one, for the same `ref`, whose `updated` is earlier. It **SHOULD** reject a profile whose `updated` is more than five minutes in the future.
+
+### 4.5 Applying an accepted profile
+
+An accepted profile wins over the inline Entity, member by member:
+
+- **Names.** A profile with a non-empty `name` supplies the subject's naming: its `name` is used, and any other member that names the subject, if the Entity gains one later, comes only from the profile. A profile with an empty `name` leaves the inline naming as it is.
+- **Everything else descriptive** (`location`, `avatar`, `biographies`, `links`, and any such member added later) is taken one member at a time: the profile's when it has that member, the inline entry's when it does not. A new `name` does not clear them.
+- `role`, `id` and `key` stay as the referring document wrote them.
+- `addresses` in the referring document still decide which entry a work is attributed to. The profile's addresses are an additional claim by its signer about the subject's wallets.
+
+A biography keeps its attribution. A consumer **MUST NOT** present a text from one signer or `source` as another's.
+
+A consumer follows `ref` only on entries in the referring document. A `ref` met inside a profile, such as on a link's `authors`, **SHOULD NOT** be followed, so resolution stays one step deep.
+
+### 4.6 Several profiles, and when entries are one person
+
+One person may have several profiles, from different signers. A consumer that has to choose follows the order in §4.3.
+
+A consumer **MAY** treat two entries as one person only when:
+
+- each resolves to an accepted profile signed by the subject, for the same subject DID; or
+- each resolves to an accepted profile signed by a trusted publisher, and it is the same document, or both carry the same `entity.key`.
+
+In particular:
+
+- A profile accepted only because a signer of the referring document wrote it, or not accepted at all, **MUST NOT** be the reason two records are merged.
+- A shared wallet address alone **MUST NOT** merge two records, whether it appears inline or in a profile (Ref Manifest §4.2).
+
+---
+
+## 5 · Signatures
+
+### 5.1 Verification
+
+A profile is signed as DP-1 §7.1.1 signs a playlist: JCS (RFC 8785) over the whole document without `signatures`, its SHA-256 as `payload_hash`, and `sig` over that value.
+
+- The public key **MUST** come from the `kid` DID itself or from the consumer's own trust store. It **MUST NOT** come from a key set served by the host of the profile.
+- Signatures that do not verify are ignored; they confer nothing.
+- `role` is one of `subject`, `publisher`, `institution`, `agent` or `feed`. It describes what the signer says it is. It is not covered by the signature, so a consumer **MUST NOT** grant trust on `role`; §4.3 goes by `kid`.
+
+### 5.2 The subject's signature and later wallet proofs
+
+The subject's signature is an ordinary entry in `signatures` whose `kid` is the DID in `entity.key`. A subject who holds only a wallet uses its `did:pkh` identifier.
+
+Every signature covers the same bytes, so a subject and a publisher can both sign one profile, and a later version of this specification can ask several wallets to sign it, each as proof for its own address, without changing the document's shape.
+
+---
+
+## 6 · Security & Privacy
+
+- Treat a profile as untrusted input. It is data only: no code, no markup.
+- Fetching `ref` tells its host that someone is looking. A consumer **MAY** decline to fetch, or fetch through its own cache.
+- A published, signed profile is hard to retract: copies keep verifying. Publish about another person only what they would accept, and expect old versions to survive.
+- Stripping signatures from a profile needs no key. It can lower the profile's standing under §4.3 but cannot raise it.
+
+---
+
+## 7 · Compliance
+
+A consumer that resolves profiles:
+
+- Resolve `https` references and apply all five conditions of §4.2.
+- Fall back to the inline Entity on any failure.
+- Merge only as §4.6 allows, never on a shared address.
+- Pass the fixtures in `examples/profiles/`: the profiles **MUST** validate; every file under `examples/profiles/rejected/` **MUST** be refused. The signatures in the fixtures are placeholders and exercise the schema only.
+
+---
+
+## 8 · Versioning
+
+`profileVersion` follows SemVer: **major** for a breaking change to the document or to the acceptance rules, **minor** for additive fields or schemes, **patch** for editorial changes. It moves independently of `dpVersion`. While it is below 1.0.0 the document is a draft and may change in place.
+
+Current version: **0.1.0**
+
+---
+
+## 9 · References
+
+- **DP-1 Core Specification:** [spec.md](spec.md)
+- **DP-1 Ref Manifest:** [ref-manifest.md](ref-manifest.md)
+- **DID Core:** https://www.w3.org/TR/did-core/
+- **RFC 8785 (JCS):** https://www.rfc-editor.org/rfc/rfc8785
+
+---
+
+## 10 · Changelog
+
+### v0.1.0 (2026-12-10)
+
+Initial draft in core v1.2.0: the Profile document, `Entity.ref` (Ref Manifest refVersion 1.4.0), the acceptance and precedence rules, and fixtures.

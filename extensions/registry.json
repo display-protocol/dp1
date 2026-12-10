@@ -1,8 +1,8 @@
 {
   "title": "DP-1 Extension Registry",
   "description": "Official registry of DP-1 protocol extensions",
-  "version": "1.0.11",
-  "lastUpdated": "2026-12-09T00:00:00Z",
+  "version": "1.0.12",
+  "lastUpdated": "2026-12-10T00:00:00Z",
   "extensions": [
     {
       "id": "channels",
@@ -107,6 +107,15 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.0.12",
+      "date": "2026-12-10T00:00:00Z",
+      "changes": [
+        "Core v1.2.0 (editorial, in place): draft Profile document (profile.md, schemas/profile.json, profileVersion 0.1.0), a signed and updatable description of one person or organization. Ref Manifest refVersion 1.4.0 adds optional Entity.ref pointing to one, not hash-pinned.",
+        "Playlist extension: curators and note authors gain ref through their $ref to the core v1.2.0 $defs/Entity; no extension version, schema or $id change.",
+        "Channel extension: unchanged; it references the frozen v1.1.0 $defs/Entity, which does not declare ref, so a ref member on a channel entity is accepted but not checked."
+      ]
+    },
     {
       "version": "1.0.11",
       "date": "2026-12-09T00:00:00Z",

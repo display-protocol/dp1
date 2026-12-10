@@ -162,6 +162,7 @@ Both `curators` and `publisher` use the **Entity** model defined once in the cor
 | `key` | string | OPTIONAL | Verifiable identity in DID format (e.g., `did:key:z6Mk...`). Informational only (§5.3). |
 | `role` | string | OPTIONAL | `artist`, `curator`, `partner`, `sponsor`, `publisher` or `other`. Omitted, the role follows the position: `curators[]` is curator, `publisher` is publisher. A partner presenting the channel is listed in `curators[]` with `role: "partner"`. |
 | `id`, `addresses`, `avatar`, `biographies`, `links`, `location` | — | OPTIONAL | As in Ref Manifest §4.2. |
+| `ref` | string (URI) | OPTIONAL | Signed profile of the entity, not hash-pinned (core [profile.md](../../core/v1.2.0/profile.md)). The inline fields are the fallback. |
 | `url` | string | OPTIONAL | **Deprecated.** Single profile URL; write a `links` entry of type `profile` or `website` instead. |
 
 **Curators:**
