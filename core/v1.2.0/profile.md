@@ -36,6 +36,7 @@ This document defines the **Profile**: a small signed document that describes on
 - A feed API for storing or serving profiles.
 - A document-level list of entities.
 - How to withdraw a profile.
+- How a Tezos wallet signs a profile. DP-1 §7.1 has no `alg` for it, so a subject whose only key is a Tezos wallet cannot sign their own profile yet (§5.3).
 
 ---
 
@@ -200,6 +201,16 @@ A profile is signed as DP-1 §7.1.1 signs a playlist: JCS (RFC 8785) over the wh
 The subject's signature is an ordinary entry in `signatures` whose `kid` is the DID in `entity.key`. A subject who holds only a wallet uses its `did:pkh` identifier.
 
 Every signature covers the same bytes, so a subject and a publisher can both sign one profile, and a later version of this specification can ask several wallets to sign it, each as proof for its own address, without changing the document's shape.
+
+### 5.3 Tezos wallet signatures (not defined)
+
+This version defines no way to verify a signature by a Tezos wallet, and DP-1 §7.1 lists no `alg` for one. A signature whose `kid` is a `did:pkh:tezos:…` identifier therefore cannot be verified under §5.1 and confers nothing. What a definition would have to cover, recorded here so it is not rediscovered:
+
+- **The identity.** `did:pkh:tezos:NetXdQprcVkpaWU:<address>`, where `tz1…` is an ed25519 key, `tz2…` secp256k1 and `tz3…` P-256.
+- **What the wallet signs.** Wallets reached through Beacon, such as Temple and Kukai, do not sign `payload_hash` directly. They wrap a `Tezos Signed Message: …` text as a Micheline-packed payload (`0x05 0x01`, a length, the bytes), hash that with blake2b-256, and sign the hash. A verifier has to rebuild that exact encoding.
+- **The public key.** A Tezos address is a hash of the public key, and unlike `eip191` the key cannot be recovered from the signature. A signature object would have to carry the public key (`edpk…`, `sppk…` or `p2pk…`), and a verifier would check that it hashes to the address in `kid` before verifying.
+
+Until this is defined, a person whose only key is a Tezos wallet can still be described by a profile signed by a publisher, but cannot sign one as the subject, and a Tezos wallet cannot prove that it belongs to a person (§1.2).
 
 ---
 
