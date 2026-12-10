@@ -143,13 +143,14 @@ In this order of preference:
 
 1. **The subject.** The signer is the DID in the referring entry's `key`, which condition 3 makes the profile's `entity.key` too.
 2. **A trusted publisher.**
-3. **A signer of the referring document.** It already vouches for the inline Entity, so its profile is as good for this entry, and for nothing beyond it (§4.6).
+
+Signing the referring document does not, on its own, make a signer count here: a playlist's or channel's signer vouches for what it wrote inline, not for a profile it points to. A consumer that wants that signer's profiles adds it as a trusted publisher.
 
 DIDs are compared as strings, except that the address in a `did:pkh:eip155` identifier is case-insensitive.
 
 A profile signed by its own `entity.key` proves only that the holder of that key wrote it. It does not prove that the holder is the person named: anyone can write any name beside their own key. It is the subject's signature only because the referring entry's `key`, written by that document's signer, ties that key to the person. Where a publisher minted the key, the subject's signature is the publisher's until the subject holds the key.
 
-A profile whose signers are none of the three **MUST NOT** replace the inline Entity. A consumer **MAY** show it separately, attributed to its signer.
+A profile whose signers are neither **MUST NOT** replace the inline Entity. A consumer **MAY** show it separately, attributed to its signer.
 
 ### 4.4 Versions and caching
 
@@ -159,10 +160,9 @@ A host can serve an old version that still verifies. A consumer that holds an ac
 
 ### 4.5 Applying an accepted profile
 
-An accepted profile wins over the inline Entity, member by member:
+An accepted profile replaces the inline Entity's description as a whole:
 
-- **Names.** A profile with a non-empty `name` supplies the subject's naming: its `name` is used, and any other member that names the subject, if the Entity gains one later, comes only from the profile. A profile with an empty `name` leaves the inline naming as it is.
-- **Everything else descriptive** (`location`, `avatar`, `biographies`, `links`, and any such member added later) is taken one member at a time: the profile's when it has that member, the inline entry's when it does not. A new `name` does not clear them.
+- **Descriptive members** (`name`, `location`, `avatar`, `biographies`, `links`, and any such member added later) come from the profile alone. A member the profile omits is absent; it is not filled in from the inline entry. A consumer never shows a mix of the two. An empty `name` in the profile is shown as Ref Manifest §4.2 says for any empty name, by falling back to the key.
 - `role`, `id` and `key` stay as the referring document wrote them.
 - `addresses` in the referring document still decide which entry a work is attributed to. The profile's addresses are an additional claim by its signer about the subject's wallets.
 
@@ -181,7 +181,7 @@ A consumer **MAY** treat two entries as one person only when:
 
 In particular:
 
-- A profile accepted only because a signer of the referring document wrote it, or not accepted at all, **MUST NOT** be the reason two records are merged.
+- A profile that was not accepted **MUST NOT** be the reason two records are merged.
 - A shared wallet address alone **MUST NOT** merge two records, whether it appears inline or in a profile (Ref Manifest §4.2).
 
 ---
