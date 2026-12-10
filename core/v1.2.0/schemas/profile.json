@@ -21,16 +21,6 @@
       "format": "date-time",
       "description": "When this version of the profile was written"
     },
-    "refs": {
-      "type": "array",
-      "description": "The Entity.ref values this profile answers to",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "format": "uri"
-      }
-    },
     "entity": {
       "$ref": "#/$defs/Subject"
     },
@@ -46,11 +36,14 @@
     "Subject": {
       "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
       "type": "object",
-      "description": "The core Entity without role (it follows from where a document names someone) or ref (profiles do not chain)",
+      "description": "The core Entity with key required (the subject's DID, which binds the profile to the person), and without role (it follows from where a document names someone) or ref (profiles do not chain)",
       "properties": {
         "role": false,
         "ref": false
-      }
+      },
+      "required": [
+        "key"
+      ]
     },
     "Signature": {
       "type": "object",

@@ -60,7 +60,6 @@ This document defines the **Profile**: a small signed document that describes on
 {
   "profileVersion": "0.1.0",
   "updated": "2026-12-07T00:00:00Z",
-  "refs": ["https://alice.example.com/profile.json"],
   "entity": {
     "name": "Alice Example",
     "key": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
@@ -88,11 +87,10 @@ This document defines the **Profile**: a small signed document that describes on
 |:------|:-----|:---------|:------------|
 | `profileVersion` | string (SemVer) | **REQUIRED** | Version of this specification the document follows. |
 | `updated` | string (RFC 3339 date-time) | **REQUIRED** | When this version of the profile was written. Inside the signed bytes; orders versions (§4.4). |
-| `entity` | object (Entity) | **REQUIRED** | The description. The core Entity, without `role` or `ref`, both of which the schema refuses. |
-| `refs` | array of URIs | Conditional | The `ref` values this profile answers to. Required for the profile to be accepted through a URI that is not content-addressed (§4.2). |
+| `entity` | object (Entity) | **REQUIRED** | The description: the core Entity with `key` required, and without `role` or `ref`, both of which the schema refuses. |
 | `signatures` | array of objects | **REQUIRED** | Signature objects shaped as in DP-1 §7.1, with the Profile's own `role` values (§5.1). The legacy `signature` string is not used. |
 
-Inside `entity`, the Ref Manifest §4.2 contracts apply. `key`, when present, is the subject's DID. `id` is meaningful only to a producer and consumers ignore it. `addresses` are the wallets the signer attributes to the subject.
+Inside `entity`, the Ref Manifest §4.2 contracts apply. `key` is the subject's DID: it is what binds the profile to the person it describes, wherever the document is hosted. `id` is meaningful only to a producer and consumers ignore it. `addresses` are the wallets the signer attributes to the subject.
 
 A profile **SHOULD** stay under 64 KB uncompressed.
 
@@ -119,7 +117,9 @@ A profile **SHOULD** stay under 64 KB uncompressed.
 | `ipns` | **SHOULD** support | Updatable. |
 | other | **MAY** support | On-chain addressing is left to a later definition. |
 
-A producer that wants updates to reach readers writes an updatable URI. It **SHOULD** still write the inline fields it has, and **SHOULD** write `key` when it points to a profile the subject signs, because that is what lets a consumer recognize the subject's signature (§4.3).
+An Entity that carries `ref` **MUST** carry `key`, the DID of the subject the profile describes; the schema refuses `ref` without it. A consumer **MUST NOT** follow `ref` on an entry that has no `key`. A person or organization without a key of their own still gets one: the publisher mints it, for instance `did:web:example.com:profiles:alice`, and holds it until the subject takes it over.
+
+A producer that wants updates to reach readers writes an updatable URI. It **SHOULD** still write the inline fields it has. Moving a profile to another host needs only a new `ref` in the documents that point to it, and no new signature on the profile.
 
 Resolving profiles is optional. A consumer that does not, or cannot reach the URI, shows the inline Entity. A failed or rejected profile **MUST NOT** make the referring document invalid or delay playback.
 
@@ -129,25 +129,24 @@ A consumer **MUST** accept a fetched profile for a referring entry only when all
 
 1. It validates against `schemas/profile.json`.
 2. At least one signature verifies (§5.1).
-3. **It answers to this address.** The entry's `ref`, compared character for character as written, appears in the profile's `refs`. This does not apply when `ref` is content-addressed (`ipfs`). Redirects do not change which string is compared.
-4. **The keys agree.** When the entry has a `key` and the profile has an `entity.key`, they are the same DID (compared as in §4.3), whoever signed.
-5. **Its signer counts for this entry.** At least one signer is one of those in §4.3.
+3. **It is about this entry's subject.** The entry's `key` and the profile's `entity.key` are the same DID (compared as in §4.3), whoever signed.
+4. **Its signer counts for this entry.** At least one signer is one of those in §4.3.
 
 Otherwise the consumer uses the inline Entity.
 
-Condition 3 stops a host from answering with a different profile that the same signer wrote about someone else. Condition 4 stops a profile about one subject from being applied to an entry that names another key, for instance when a producer copies one `ref` onto two entries. Condition 5 is why the host is never what makes a profile trustworthy.
+The profile is bound to the person, not to the address it was fetched from. Condition 3 stops a host from answering with a profile about someone else, by the same signer or any other, and stops a profile about one subject from being applied to an entry that names another key, for instance when a producer copies one `ref` onto two entries. Condition 4 is why the host is never what makes a profile trustworthy. A host can still choose which of the subject's acceptable profiles it serves, or serve an older one (§4.4).
 
 ### 4.3 Whose signature counts
 
 In this order of preference:
 
-1. **The subject.** The signer, the referring entry's `key` and the profile's `entity.key` are the same DID.
+1. **The subject.** The signer is the DID in the referring entry's `key`, which condition 3 makes the profile's `entity.key` too.
 2. **A trusted publisher.**
 3. **A signer of the referring document.** It already vouches for the inline Entity, so its profile is as good for this entry, and for nothing beyond it (§4.6).
 
 DIDs are compared as strings, except that the address in a `did:pkh:eip155` identifier is case-insensitive.
 
-A profile signed by its own `entity.key` proves only that the holder of that key wrote it. It does not prove that the holder is the person named: anyone can write any name beside their own key. It is the subject's signature only where something other than the profile ties that key to the person — the referring entry's `key`, or knowledge the consumer already holds.
+A profile signed by its own `entity.key` proves only that the holder of that key wrote it. It does not prove that the holder is the person named: anyone can write any name beside their own key. It is the subject's signature only because the referring entry's `key`, written by that document's signer, ties that key to the person. Where a publisher minted the key, the subject's signature is the publisher's until the subject holds the key.
 
 A profile whose signers are none of the three **MUST NOT** replace the inline Entity. A consumer **MAY** show it separately, attributed to its signer.
 
@@ -155,7 +154,7 @@ A profile whose signers are none of the three **MUST NOT** replace the inline En
 
 A consumer **MAY** cache an accepted profile and **SHOULD** fetch it again from time to time; an update needs no change to any referring document.
 
-A host can serve an old version that still verifies. A consumer that holds an accepted profile **SHOULD NOT** replace it with one, for the same `ref`, whose `updated` is earlier. It **SHOULD** reject a profile whose `updated` is more than five minutes in the future.
+A host can serve an old version that still verifies. A consumer that holds an accepted profile **SHOULD NOT** replace it with one, for the same subject `key` and signer, whose `updated` is earlier. It **SHOULD** reject a profile whose `updated` is more than five minutes in the future.
 
 ### 4.5 Applying an accepted profile
 
@@ -210,6 +209,8 @@ Every signature covers the same bytes, so a subject and a publisher can both sig
 - Fetching `ref` tells its host that someone is looking. A consumer **MAY** decline to fetch, or fetch through its own cache.
 - A published, signed profile is hard to retract: copies keep verifying. Publish about another person only what they would accept, and expect old versions to survive.
 - Stripping signatures from a profile needs no key. It can lower the profile's standing under §4.3 but cannot raise it.
+- Whoever controls a host controls which acceptable profile of the subject it serves, and can serve an old one or none. It cannot serve a profile about anyone else (§4.2) or one no counted signer wrote.
+- A key named in a signed document is that document signer's claim about who the entry is. A document that names someone else's key beside a different person shows that person's profile under its entry; this is the signer's error to answer for, as any inline field is.
 
 ---
 
@@ -245,4 +246,4 @@ Current version: **0.1.0**
 
 ### v0.1.0 (2026-12-10)
 
-Initial draft in core v1.2.0: the Profile document, `Entity.ref` (Ref Manifest refVersion 1.4.0), the acceptance and precedence rules, and fixtures.
+Initial draft in core v1.2.0: the Profile document, `Entity.ref` (Ref Manifest refVersion 1.4.0) with `key` required beside it, the acceptance and precedence rules, and fixtures.

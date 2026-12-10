@@ -1,8 +1,5 @@
 {
   "profileVersion": "0.1.0",
-  "refs": [
-    "https://alice.example.com/profile.json"
-  ],
   "entity": {
     "name": "Alice Example",
     "key": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
