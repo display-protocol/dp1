@@ -6,7 +6,7 @@
 **Status:** Draft Extension  
 **DP-1 compatibility:** v1.0.0+  
 **Published:** 2026-03-11  
-**Updated:** 2026-11-09
+**Updated:** 2026-12-10
 
 ---
 
@@ -138,6 +138,7 @@ This extension uses the **Entity** model defined once in the core Ref Manifest s
 | `key` | string | OPTIONAL | Verifiable identity in DID format (e.g., `did:key:z6Mk...`). Informational only — signatures carry their own `kid`. |
 | `role` | string | OPTIONAL | `artist`, `curator`, `partner`, `sponsor`, `publisher` or `other`. Omitted in `curators[]`, the entity is a curator; a partner presenting the show is listed in `curators[]` with `role: "partner"`. |
 | `id`, `addresses`, `avatar`, `biographies`, `links`, `location` | — | OPTIONAL | As in Ref Manifest §4.2. |
+| `ref` | string (URI) | OPTIONAL | Signed profile of the entity, not hash-pinned (core [profile.md](../../core/v1.2.0/profile.md)). Requires `key`. The inline fields are the fallback. |
 | `url` | string | OPTIONAL | **Deprecated.** Single profile URL; write a `links` entry of type `profile` or `website` instead. |
 
 In the Playlist Extension, this entity shape is used by `curators[]` and by `note.author` (§3.4).
@@ -1058,6 +1059,13 @@ Current version: **0.2.0**
 ---
 
 ## 11 · Changelog
+
+### Amendment (2026-12-10) — Entity ref
+
+- The core **Entity** (§3.3) gains optional **`ref`**, the URI of a signed profile of a curator, partner or note author (Ref Manifest refVersion 1.4.0; core [profile.md](../../core/v1.2.0/profile.md), draft).
+- Additive, following the §8.1 draft amendment rule: no required player behavior. A player that ignores `ref` shows the inline fields. A `ref` member on an entity that is not a string, or without `key`, previously unchecked, is now invalid.
+- JSON: core v1.2.0 `schemas/ref-manifest.json` (`$defs/Entity`), reached through this extension's `$ref`; no extension schema or bundle changes. Examples: `examples/items/item-with-entity-ref.json`, `examples/items/rejected/entity-ref-not-string.json`, `examples/items/rejected/entity-ref-without-key.json`.
+- No `$id` changed, and the extension remains **v0.2.0** (draft).
 
 ### Amendment (2026-12-09) — composed with core v1.2.0
 

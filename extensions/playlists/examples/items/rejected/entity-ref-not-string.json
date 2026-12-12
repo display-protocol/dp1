@@ -1,0 +1,24 @@
+{
+  "id": "5b1f0d27-9a3c-4e18-b6d4-2c7a8e9f1043",
+  "title": "Tide Study",
+  "source": "https://example.com/art/tide-study/index.html",
+  "duration": 300,
+  "inlineManifest": {
+    "refVersion": "1.4.0",
+    "id": "ref-entity-ref",
+    "created": "2026-12-10T00:00:00Z",
+    "locale": "en",
+    "metadata": {
+      "title": "Tide Study",
+      "artists": [
+        {
+          "name": "Alice Example",
+          "key": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "ref": {
+            "uri": "https://alice.example.com/profile.json"
+          }
+        }
+      ]
+    }
+  }
+}

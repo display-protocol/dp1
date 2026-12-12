@@ -1,0 +1,33 @@
+{
+  "profileVersion": "0.1.0",
+  "entity": {
+    "name": "Alice Example",
+    "key": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+    "location": "City, Country",
+    "avatar": {
+      "uri": "https://alice.example.com/avatar.jpg"
+    },
+    "biographies": [
+      {
+        "text": "Alice Example makes software-based work.",
+        "source": "Alice Example"
+      }
+    ],
+    "links": [
+      {
+        "type": "website",
+        "url": "https://alice.example.com"
+      }
+    ]
+  },
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+      "ts": "2026-12-10T00:00:00Z",
+      "payload_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "subject",
+      "sig": "AAAA"
+    }
+  ]
+}

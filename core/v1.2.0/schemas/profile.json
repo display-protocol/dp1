@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dp1.feralfile.com/schemas/v1.2.0/profile.json",
+  "title": "DP-1 Profile",
+  "description": "A signed, updatable description of one person or organization (DP-1 core, profile.md). The acceptance rules are prose; a schema cannot express them.",
+  "type": "object",
+  "required": [
+    "profileVersion",
+    "updated",
+    "entity",
+    "signatures"
+  ],
+  "properties": {
+    "profileVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Profile specification version (SemVer)"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this version of the profile was written"
+    },
+    "entity": {
+      "$ref": "#/$defs/Subject"
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Signature"
+      }
+    }
+  },
+  "$defs": {
+    "Subject": {
+      "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
+      "type": "object",
+      "description": "The core Entity with key required (the subject's DID, which binds the profile to the person), and without role (it follows from where a document names someone) or ref (profiles do not chain)",
+      "properties": {
+        "role": false,
+        "ref": false
+      },
+      "required": [
+        "key"
+      ]
+    },
+    "Signature": {
+      "type": "object",
+      "required": [
+        "alg",
+        "kid",
+        "ts",
+        "payload_hash",
+        "role",
+        "sig"
+      ],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "enum": [
+            "ed25519",
+            "eip191",
+            "ecdsa-secp256k1",
+            "ecdsa-p256"
+          ]
+        },
+        "kid": {
+          "type": "string",
+          "pattern": "^did:[a-z]+:.+$"
+        },
+        "ts": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "subject",
+            "publisher",
+            "institution",
+            "agent",
+            "feed"
+          ],
+          "description": "Descriptive only; not covered by the signature"
+        },
+        "sig": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    }
+  }
+}
