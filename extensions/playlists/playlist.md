@@ -41,7 +41,7 @@ These extensions enable playlists to transition from static collections to live,
 | **Resolution Profile** | Versioned interface contract defining request/response format (e.g., `graphql-v1`, `https-json-v1`). |
 | **Template Variable** | Placeholder in query configuration that gets hydrated with runtime data (e.g., `{{viewer_address}}`). |
 | **Indexer** | External service providing blockchain data or content discovery via standardized query interfaces. |
-| **Entity Format** | The one DP-1 structure for a person or organization — artists, curators, partners, publishers, note authors. Defined in the core Ref Manifest (refVersion 1.3.0, §4.2). |
+| **Entity Format** | The one DP-1 structure for a person or organization — artists, curators, partners, publishers, note authors. Defined in the core Ref Manifest (refVersion 1.5.0, §4.2). |
 | **Note** | Optional intermission object (`text`, optional `duration`, `title`, `author`). Experimental; may be removed or changed in a later version. |
 | **Intermission** | A dedicated player screen or page that shows the note before the playlist starts or before an individual item loads. |
 | **displayAt** | Optional ISO 8601 datetime on a playlist item indicating when that item becomes eligible for playback. When present on any item in the list, displayAt scheduling (§3.5) activates automatically. |
@@ -1124,10 +1124,10 @@ Current version: **0.2.0**
 
 ### Amendment (2026-11-30) — Entity alias
 
-- The core **Entity** (§3.3) gains optional **`alias`**, the name a curator, partner or note author goes by; `name` is their full name (Ref Manifest refVersion 1.3.0, §4.2). Consumers SHOULD display `alias` when present, else `name`.
+- The core **Entity** (§3.3) gains optional **`alias`**, the name a curator, partner or note author goes by; `name` is their full name (Ref Manifest §4.2; added in place to core v1.2.0, no new refVersion). Consumers SHOULD display `alias` when present, else `name`.
 - A consumer built before this displays `name`. A producer SHOULD publish a full name that differs from the display name only with consent.
 - Additive, following the §8.1 draft amendment rule: no required player behavior. A document without an `alias` member validates and displays as before; an `alias` member that is not a non-empty string, previously unchecked, is now invalid.
-- JSON: core `schemas/ref-manifest.json` (`$defs/Entity`), reached through this extension's `$ref`; no extension schema or bundle changes. Examples: `examples/items/item-with-entity-alias.json`, `examples/items/rejected/entity-alias-empty.json`.
+- JSON: core v1.2.0 `schemas/ref-manifest.json` (`$defs/Entity`), reached through this extension's `$ref`; no extension schema or bundle changes. Examples: `examples/items/item-with-entity-alias.json`, `examples/items/rejected/entity-alias-empty.json`.
 - No `$id` changed, and the extension remains **v0.2.0** (draft).
 
 ### Amendment (2026-11-09) — satellites
@@ -1215,7 +1215,7 @@ Current version: **0.2.0**
 - Graceful fallback on failures (screen never goes dark)
 
 **Entity Format:**
-- One Entity model for curators, partners, publishers, note authors and artists, defined in the core Ref Manifest (refVersion 1.3.0): `name` (required); `alias`, `key`, `role`, `location`, `avatar`, `biographies`, `links` (optional)
+- One Entity model for curators, partners, publishers, note authors and artists, defined in the core Ref Manifest (refVersion 1.5.0): `name` (required); `alias`, `key`, `role`, `location`, `avatar`, `biographies`, `links` (optional)
 - DID-based identities when the entity has one; `key` is informational only
 
 **Player Requirements:**

@@ -4,7 +4,7 @@
   "source": "https://example.com/art/tide-study/index.html",
   "duration": 300,
   "inlineManifest": {
-    "refVersion": "1.3.0",
+    "refVersion": "1.5.0",
     "id": "ref-entity-alias",
     "created": "2026-11-30T00:00:00Z",
     "locale": "en",
