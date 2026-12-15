@@ -3,6 +3,8 @@
   "updated": "2026-12-10T00:00:00Z",
   "entity": {
     "name": "Alice Example",
+    "id": "3b1f0a52-6f0e-4a56-9d3c-0d3d6d3a1c11",
+    "slug": "alice-example",
     "key": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
     "location": "City, Country",
     "avatar": {

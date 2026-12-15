@@ -3,7 +3,8 @@
   "updated": "2026-12-10T00:00:00Z",
   "entity": {
     "name": "Studio Example",
-    "key": "did:web:museum.example.org:profiles:studio-example",
+    "id": "8c2e5f9a-1d47-4b3e-a6f0-7e9b2c4d5a10",
+    "slug": "studio-example",
     "biographies": [
       {
         "text": "A studio of two.",
