@@ -123,7 +123,7 @@ A profile **SHOULD** stay under 64 KB uncompressed.
 
 An Entity that carries `ref` **MUST** carry `id`, a UUID: the identity of the subject the profile describes; the schema refuses `ref` without it. A consumer **MUST NOT** follow `ref` on an entry that has no `id`. A person without a key still has an `id`; no key is minted. An `id` that is not a UUID is an opaque producer label and cannot carry `ref`. The entry's optional `key` declares which key's signature counts as the subject's own (§4.3); an entry without one accepts only trusted publishers.
 
-Legacy: the 1.5.0 schema refuses `ref` without `id`, so this applies only to an entry in a document that declares a `refVersion` below 1.5.0 and carries `ref` and `key` but no `id`: a consumer accepts it under the earlier conditions: the entry's `key` equals the profile's `entity.key`, and §4.3 counts the subject and trusted publishers.
+Legacy (a consumer rule, not schema behaviour: the 1.5.0 schema refuses `ref` without `id`, and the schema and fixtures do not model this path): a consumer that meets a document declaring a `refVersion` below 1.5.0 may accept an entry that carries `ref` and `key` but no `id` under the earlier conditions: the entry's `key` equals the profile's `entity.key`, and §4.3 counts the subject and trusted publishers.
 
 A producer that wants updates to reach readers writes an updatable URI. It **SHOULD** still write the inline fields it has. Moving a profile to another host needs only a new `ref` in the documents that point to it, and no new signature on the profile.
 
