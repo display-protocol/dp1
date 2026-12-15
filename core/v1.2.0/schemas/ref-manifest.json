@@ -10,7 +10,7 @@
       "type": "string",
       "description": "Semantic version of the manifest schema",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "examples": ["0.1.0", "1.0.0", "1.2.0", "1.4.0"]
+      "examples": ["0.1.0", "1.0.0", "1.2.0", "1.5.0"]
     },
     "id": {
       "type": "string",
@@ -132,8 +132,15 @@
       "type": "object",
       "description": "A person or organization named by a DP-1 document: an artist credited on a work, a curator or partner of a playlist or channel, a channel publisher, or the author of a note. One model for every place DP-1 names someone. Beyond name, the fields are a profile snapshot taken when the document was authored; consumers MAY overlay fresher data from the signed profile named by ref (profile.md), or from a registry keyed by addresses or key.",
       "required": ["name"],
-      "dependentRequired": {
-        "ref": ["key"]
+      "dependentSchemas": {
+        "ref": {
+          "required": ["id"],
+          "properties": {
+            "id": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        }
       },
       "properties": {
         "name": {
@@ -142,16 +149,23 @@
         },
         "key": {
           "type": "string",
-          "description": "Verifiable identity in DID format. Informational only: signatures carry their own kid, and this field is never used to verify them.",
+          "description": "A DID: the key whose signature on a Profile of this id counts as the subject's own (profile.md §4.3). Absent when the subject does not sign their own Profile. Signatures carry their own kid, and this field is never used to verify them.",
           "pattern": "^did:[a-z]+:.+$"
         },
         "id": {
           "type": "string",
-          "description": "Unique identifier for the entity"
+          "description": "The identity of a named person: an individual, a group or an organization. A UUID (lowercase, 8-4-4-4-12) is globally unique; any other value is an opaque label scoped to its producer and cannot carry ref."
+        },
+        "slug": {
+          "type": "string",
+          "description": "Label of the person's profile page, for links. Not an identity: scoped to the host that mints it, never compared across hosts.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "minLength": 1,
+          "maxLength": 100
         },
         "ref": {
           "type": "string",
-          "description": "URI of a signed profile of this entity (profile.md, schemas/profile.json). Requires key, the subject's DID, which the profile must carry too. Not hash-pinned: the profile carries its own signature, so it can change without re-signing this document. The inline members are the fallback.",
+          "description": "URI of a signed profile of this entity (profile.md, schemas/profile.json). Requires id, a UUID: the identity of the subject, which the profile must carry too. Not hash-pinned: the profile carries its own signature, so it can change without re-signing this document. The inline members are the fallback.",
           "format": "uri"
         },
         "url": {

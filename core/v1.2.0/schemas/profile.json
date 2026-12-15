@@ -36,14 +36,17 @@
     "Subject": {
       "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
       "type": "object",
-      "description": "The core Entity with key required (the subject's DID, which binds the profile to the person), and without role (it follows from where a document names someone) or ref (profiles do not chain)",
+      "description": "The core Entity with id required (a UUID, the identity that binds the profile to the person; key is optional), and without role (it follows from where a document names someone) or ref (profiles do not chain)",
+      "required": [
+        "id"
+      ],
       "properties": {
         "role": false,
-        "ref": false
-      },
-      "required": [
-        "key"
-      ]
+        "ref": false,
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        }
+      }
     },
     "Signature": {
       "type": "object",
