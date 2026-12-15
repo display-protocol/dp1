@@ -179,13 +179,14 @@ A consumer follows `ref` only on entries in the referring document. A `ref` met 
 
 One person may have several profiles, from different signers. A consumer that has to choose follows the order in §4.3.
 
-A consumer **MAY** treat two entries as one person only when they carry the same `id` and:
+A consumer **MAY** treat two entries as one person only when they carry the same UUID `id` (Ref Manifest §4.2) and:
 
 - each resolves to an accepted profile from the same signer; or
 - the consumer trusts the signers of both documents (§4.3).
 
 In particular:
 
+- An `id` that is not a UUID is an opaque label scoped to its producer, so two entries from different producers **MUST NOT** be merged on it, whatever trust the consumer extends to their signers.
 - A profile that was not accepted **MUST NOT** be the reason two records are merged.
 - A shared wallet address alone **MUST NOT** merge two records, whether it appears inline or in a profile (Ref Manifest §4.2).
 
