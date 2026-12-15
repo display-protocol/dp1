@@ -114,7 +114,7 @@
       "changes": [
         "Playlist extension: optional item-level renditions[] ($defs/Rendition: uri and mediaType required) naming other encodings or deliveries of the same work, HLS included. source stays the default and a player that ignores the field is unaffected; canonical core playlist.json unchanged; status remains draft extension v0.2.0.",
         "Core v1.2.0 (editorial, in place; no new refVersion): Ref Manifest adds optional Entity.alias, the display name; Entity.name is the full name. Consumers show alias when present, else name. Consumers that predate the field show name, so producers should publish a differing full name only with consent.",
-        "Playlist extension: curators and note authors gain alias through their $ref to the core v1.2.0 $defs/Entity; no extension version, schema or $id change. Channel extension: unchanged; it references the frozen v1.1.0 $defs/Entity, which does not declare alias, so an alias member on a channel entity is accepted but not checked."
+        "Playlist extension: curators and note authors gain alias through their $ref to the core v1.2.0 $defs/Entity; no extension version, schema or $id change. Channel extension: no version or $id change; it references the frozen v1.1.0 $defs/Entity, which does not declare alias, so the channel schema declares alias (a non-empty string) on its own $defs/Entity and refuses an empty or non-string alias on a channel entity."
       ]
     },
     {
