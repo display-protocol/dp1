@@ -1,8 +1,8 @@
-# DP-1 Profile Specification (v0.2.0)
+# DP-1 Profile Specification (v0.1.0)
 
 *One signed, updatable description of a person or organization that any DP-1 document can point to.*
 
-**Profile version:** 0.2.0 (`profileVersion`)  
+**Profile version:** 0.1.0 (`profileVersion`)  
 **Status:** Draft, part of DP-1 core v1.2.0  
 **Schema:** [`schemas/profile.json`](schemas/profile.json)  
 **Published:** 2026-12-10
@@ -59,7 +59,7 @@ This document defines the **Profile**: a small signed document that describes on
 
 ```json
 {
-  "profileVersion": "0.2.0",
+  "profileVersion": "0.1.0",
   "updated": "2026-12-07T00:00:00Z",
   "entity": {
     "name": "Alice Example",
@@ -123,7 +123,7 @@ A profile **SHOULD** stay under 64 KB uncompressed.
 
 An Entity that carries `ref` **MUST** carry `id`, a UUID: the identity of the subject the profile describes; the schema refuses `ref` without it. A consumer **MUST NOT** follow `ref` on an entry that has no `id`. A person without a key still has an `id`; no key is minted. An `id` that is not a UUID is an opaque producer label and cannot carry `ref`. The entry's optional `key` declares which key's signature counts as the subject's own (§4.3); an entry without one accepts only trusted publishers.
 
-Legacy: an entry that carries `ref` and `key` but no `id`, written under v1.2.0 before this version, is accepted under the earlier conditions: the entry's `key` equals the profile's `entity.key`, and §4.3 counts the subject and trusted publishers.
+Legacy: the 1.5.0 schema refuses `ref` without `id`, so this applies only to an entry in a document that declares a `refVersion` below 1.5.0 and carries `ref` and `key` but no `id`: a consumer accepts it under the earlier conditions: the entry's `key` equals the profile's `entity.key`, and §4.3 counts the subject and trusted publishers.
 
 A producer that wants updates to reach readers writes an updatable URI. It **SHOULD** still write the inline fields it has. Moving a profile to another host needs only a new `ref` in the documents that point to it, and no new signature on the profile.
 
@@ -245,7 +245,7 @@ A consumer that resolves profiles:
 
 `profileVersion` follows SemVer: **major** for a breaking change to the document or to the acceptance rules, **minor** for additive fields or schemes, **patch** for editorial changes. It moves independently of `dpVersion`. While it is below 1.0.0 the document is a draft and may change in place.
 
-Current version: **0.2.0**
+Current version: **0.1.0**
 
 ---
 
@@ -260,10 +260,8 @@ Current version: **0.2.0**
 
 ## 10 · Changelog
 
-### v0.2.0 (2026-12-15)
-
-`id` is the identity of a named person (a UUID) and `key` only verifies a signature. The profile's `entity` requires `id` instead of `key`; `key` is optional, and a `subject` signature requires `entity.key` with `kid` equal to it. `Entity.ref` requires `id` (Ref Manifest refVersion 1.5.0). New optional `slug` on the Entity, supplied by an accepted profile like `name`. Acceptance condition 3 compares `id`; condition 4 counts the entry's `key` when it has one, then a trusted publisher. An entry with `ref` and `key` but no `id` keeps the v0.1.0 conditions (§4.1). Fixtures updated.
-
 ### v0.1.0 (2026-12-10)
 
 Initial draft in core v1.2.0: the Profile document, `Entity.ref` (Ref Manifest refVersion 1.4.0) with `key` required beside it, the acceptance and precedence rules, and fixtures.
+
+Amended in place on 2026-12-15, the version number unchanged (draft, §8): `id` is the identity of a named person (a UUID) and `key` only verifies a signature. The profile's `entity` requires `id` instead of `key`; `key` is optional, and a `subject` signature requires `entity.key` with `kid` equal to it. `Entity.ref` requires `id` (Ref Manifest refVersion 1.5.0). New optional `slug`, supplied by an accepted profile like `name`. Acceptance condition 3 compares `id`; condition 4 counts the entry's `key` when it has one, then a trusted publisher. Fixtures updated.

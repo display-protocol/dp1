@@ -137,7 +137,7 @@ This extension uses the **Entity** model defined once in the core Ref Manifest s
 | `name` | string | **REQUIRED** | Entity display name. MAY be empty (wallet-based publishers can emit the signing identity unnamed); consumers MUST NOT reject a document over an empty name and SHOULD fall back to displaying `key`. |
 | `key` | string | OPTIONAL | Verifiable identity in DID format (e.g., `did:key:z6Mk...`). Informational only — signatures carry their own `kid`. |
 | `role` | string | OPTIONAL | `artist`, `curator`, `partner`, `sponsor`, `publisher` or `other`. Omitted in `curators[]`, the entity is a curator; a partner presenting the show is listed in `curators[]` with `role: "partner"`. |
-| `id`, `addresses`, `avatar`, `biographies`, `links`, `location` | — | OPTIONAL | As in Ref Manifest §4.2. |
+| `id`, `slug`, `addresses`, `avatar`, `biographies`, `links`, `location` | — | OPTIONAL | As in Ref Manifest §4.2. |
 | `ref` | string (URI) | OPTIONAL | Signed profile of the entity, not hash-pinned (core [profile.md](../../core/v1.2.0/profile.md)). Requires `id`, a UUID. The inline fields are the fallback. |
 | `url` | string | OPTIONAL | **Deprecated.** Single profile URL; write a `links` entry of type `profile` or `website` instead. |
 
@@ -1062,7 +1062,7 @@ Current version: **0.2.0**
 
 ### Amendment (2026-12-15) — Entity identity
 
-- Core **Entity** `ref` now requires `id` (a UUID) instead of `key`; `key` is only the key whose signature on a Profile counts as the subject's own; new optional `slug` (Ref Manifest refVersion 1.5.0; core [profile.md](../../core/v1.2.0/profile.md) v0.2.0). Fixture `examples/items/rejected/entity-ref-without-key.json` is renamed `entity-ref-without-id.json`.
+- Core **Entity** `ref` now requires `id` (a UUID) instead of `key`; `key` is only the key whose signature on a Profile counts as the subject's own; new optional `slug` (Ref Manifest refVersion 1.5.0; core [profile.md](../../core/v1.2.0/profile.md)). Fixture `examples/items/rejected/entity-ref-without-key.json` is renamed `entity-ref-without-id.json`.
 
 ### Amendment (2026-12-10) — Entity ref
 
