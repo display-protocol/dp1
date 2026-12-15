@@ -90,7 +90,15 @@
   "$defs": {
     "Entity": {
       "$ref": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json#/$defs/Entity",
-      "description": "The unified DP-1 Entity, defined once in the core Ref Manifest schema and shared with the playlists extension and with metadata.artists[]"
+      "description": "The unified DP-1 Entity, defined once in the core Ref Manifest schema and shared with the playlists extension and with metadata.artists[]",
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name: the name the entity goes by, as in core Ref Manifest Entity.alias. Declared here because the v1.1.0 Entity this schema references is frozen and does not declare it."
+        }
+      }
     },
     "Signature": {
       "type": "object",
