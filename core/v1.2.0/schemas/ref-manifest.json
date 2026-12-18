@@ -154,7 +154,7 @@
         },
         "key": {
           "type": "string",
-          "description": "A DID: the key whose signature on a Profile of this id counts as the subject's own (profile.md §4.3). Absent when the subject does not sign their own Profile. Signatures carry their own kid, and this field is never used to verify them.",
+          "description": "A DID: the key whose signature on a Profile of this id counts as the subject's own (profile.md §4.3). Signatures carry their own kid, and this field is never used to verify them.",
           "pattern": "^did:[a-z]+:.+$"
         },
         "id": {
