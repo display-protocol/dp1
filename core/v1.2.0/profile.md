@@ -93,7 +93,7 @@ This document defines the **Profile**: a small signed document that describes on
 | `entity` | object (Entity) | **REQUIRED** | The description: the core Entity with `id` required (a UUID), and without `role` or `ref`, both of which the schema refuses. `key` is optional: a subject signature requires it (§5.2). |
 | `signatures` | array of objects | **REQUIRED** | Signature objects shaped as in DP-1 §7.1, with the Profile's own `role` values (§5.1). The legacy `signature` string is not used. |
 
-Inside `entity`, the Ref Manifest §4.2 contracts apply. `id` is the subject's identity: a UUID that binds the profile to the person it describes, wherever the document is hosted. A person is anything that can be named: one human, a group or an organization, and a joint credit is one person. `key`, when present, is the key the subject signs with; a profile signed only by a publisher has none. `slug` labels the person's page for links; it is not an identity (§4.5). `addresses` are the wallets the signer attributes to the subject.
+Inside `entity`, the Ref Manifest §4.2 contracts apply. `id` is the subject's identity: a UUID that binds the profile to the person it describes, wherever the document is hosted. A person is anything that can be named: one human, a group or an organization, and a joint credit is one person. `key`, when present, is the key the subject signs with. `slug` labels the person's page for links; it is not an identity (§4.5). `addresses` are the wallets the signer attributes to the subject.
 
 A profile **SHOULD** stay under 64 KB uncompressed.
 
@@ -204,7 +204,7 @@ A profile is signed as DP-1 §7.1.1 signs a playlist: JCS (RFC 8785) over the wh
 
 ### 5.2 The subject's signature and later wallet proofs
 
-A `subject` signature requires `entity.key`, and its `kid` equals `entity.key`. A subject who holds only a wallet uses its `did:pkh` identifier as `key`. A publisher-signed profile omits `key`; a `key` written there is ignored.
+A `subject` signature requires `entity.key`, and its `kid` equals `entity.key`. A subject who holds only a wallet uses its `did:pkh` identifier as `key`. A publisher signature is checked against the trusted publisher, not against `entity.key`.
 
 Every signature covers the same bytes, so a subject and a publisher can both sign one profile, and a later version of this specification can ask several wallets to sign it, each as proof for its own address, without changing the document's shape.
 
@@ -266,3 +266,5 @@ Current version: **0.1.0**
 Initial draft in core v1.2.0: the Profile document, `Entity.ref` (Ref Manifest refVersion 1.4.0) with `key` required beside it, the acceptance and precedence rules, and fixtures.
 
 Amended in place on 2026-12-15, the version number unchanged (draft, §8): `id` is the identity of a named person (a UUID) and `key` only verifies a signature. The profile's `entity` requires `id` instead of `key`; `key` is optional, and a `subject` signature requires `entity.key` with `kid` equal to it. `Entity.ref` requires `id` (Ref Manifest refVersion 1.5.0). New optional `slug`, supplied by an accepted profile like `name`. Acceptance condition 3 compares `id`; condition 4 counts the entry's `key` when it has one, then a trusted publisher. Fixtures updated.
+
+Amended in place on 2026-12-18, the version number unchanged (draft, §8): a profile whose person has a `key` carries it whatever the signer; §3.2 and §5.2 no longer say a publisher-signed profile omits it, and a publisher signature is checked against the trusted publisher, not `entity.key`.
