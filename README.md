@@ -20,14 +20,14 @@ Install and validate a playlist file:
 
 ```bash
 go install github.com/display-protocol/dp1-cli/v2@latest
-dp1 init
-dp1 playlist validate ./playlist.json
+dp1-cli init
+dp1-cli playlist validate ./playlist.json
 ```
 
 Machine-readable output for CI:
 
 ```bash
-dp1 playlist validate ./playlist.json --json
+dp1-cli playlist validate ./playlist.json --json
 ```
 
 ## Ecosystem implementations
