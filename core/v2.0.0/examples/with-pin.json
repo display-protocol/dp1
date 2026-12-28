@@ -1,0 +1,58 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a01",
+  "slug": "season-one",
+  "title": "Season One",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "curators": [
+    {
+      "name": "Alice Example"
+    }
+  ],
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e01",
+      "source": "https://cdn.example.com/season-one/intro.html",
+      "duration": 60
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
+      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "displayAt": "2027-01-02T09:00:00-08:00"
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
+      "channel": "ipfs://bafkreidft2fpd4d7seykjl22earqkvaoivkjyhhridxowffjsufv6fghzq",
+      "payloadHash": "sha256:4830e03c9846ec2eed9ec95b145f8f8acc4caf5fedc54b187c18c7f1ec78acdc",
+      "displayAt": "2027-02-06T09:00:00-08:00"
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:c1d712493b15880cdf45c529ca3e4c160f02a2a97adb7d34801c56d401b05bab",
+      "role": "publisher",
+      "sig": "Rfrj34QRXfKitOo-jJzfodqauqpglW3IiHwI7GzXOeHJDUhk2ufxotc3HN18O-GOes2H5XQolPz8h33c3VfJDg"
+    },
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:c1d712493b15880cdf45c529ca3e4c160f02a2a97adb7d34801c56d401b05bab",
+      "role": "feed",
+      "sig": "IObt19SqZeXnPDMkvh-xfe9dS4MyKgfH7rRYklX6NpZEJ2n0-tIPTug_i4SfV8b2z6qZ2GhbpexYhlpxgbptDg"
+    }
+  ]
+}

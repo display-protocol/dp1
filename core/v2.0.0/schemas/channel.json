@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json",
+  "title": "DP-1 Channel",
+  "description": "DRAFT. A signed, ordered list of works, child channels, or both. Six names of 1.x documents are refused at the top level (items, playlists, version, visibility, dynamicQuery, signature); any other unknown member is ignored.",
+  "type": "object",
+  "required": ["dpVersion", "id", "title", "created", "publisher", "contents", "signatures"],
+  "properties": {
+    "dpVersion": {
+      "type": "string",
+      "description": "Version of the DP-1 specification the document follows. Selects the rules it is verified and played by (spec §4)",
+      "pattern": "^2\\.\\d+\\.\\d+$",
+      "examples": ["2.0.0"]
+    },
+    "id": {
+      "type": "string",
+      "description": "Identity of the channel (UUID). The same in every version of the channel",
+      "format": "uuid"
+    },
+    "slug": {
+      "$ref": "#/$defs/Slug",
+      "description": "Name used in the channel's address"
+    },
+    "title": {
+      "type": "string",
+      "description": "Display name of the channel",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "created": {
+      "type": "string",
+      "description": "When the channel was created",
+      "format": "date-time"
+    },
+    "publisher": {
+      "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
+      "description": "The one party that owns the channel and may change it. key is required: the publisher's signature is the one whose kid equals it (spec §7)",
+      "type": "object",
+      "required": ["key"]
+    },
+    "curators": {
+      "type": "array",
+      "description": "Credit only; gives no right to change the channel",
+      "items": {
+        "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity"
+      }
+    },
+    "contents": {
+      "type": "array",
+      "description": "The entries of the channel, in playing order. Each is a work, a live child channel or a pinned child channel. Entry ids are unique within the document",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/Work" },
+          { "$ref": "#/$defs/LiveChildChannel" },
+          { "$ref": "#/$defs/PinnedChildChannel" }
+        ]
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "description": "Values this document's own works inherit unless they set their own. Never applied to a child channel",
+      "properties": {
+        "display": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/DisplayPrefs"
+        },
+        "license": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/LicenseMode"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration"
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "description": "Description of the channel",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "coverImage": {
+      "type": "string",
+      "description": "Cover image (ipfs://, https://, ar://)",
+      "format": "uri"
+    },
+    "links": {
+      "type": "array",
+      "description": "Editorial content about the channel, in the order to show it",
+      "items": {
+        "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Link"
+      }
+    },
+    "openAt": {
+      "$ref": "#/$defs/DateTime",
+      "description": "When the channel's subject became public, such as an exhibition's opening. For display and ordering; has no effect on playback"
+    },
+    "note": {
+      "$ref": "#/$defs/Note",
+      "description": "Text card shown once each time the channel is opened, before its first entry"
+    },
+    "satellites": {
+      "type": "array",
+      "description": "Channels shown as sections of this channel's page. Not part of playback",
+      "items": {
+        "$ref": "#/$defs/Satellite"
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "description": "Must include the publisher's signature (spec §7), which this schema cannot check. A feed signature is optional",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Signature"
+      }
+    },
+    "items": false,
+    "playlists": false,
+    "version": false,
+    "visibility": false,
+    "dynamicQuery": false,
+    "signature": false
+  },
+  "$defs": {
+    "Work": {
+      "type": "object",
+      "title": "Work",
+      "description": "One work, named by source",
+      "required": ["id", "source"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryId"
+        },
+        "source": {
+          "type": "string",
+          "description": "URI of the work",
+          "format": "uri"
+        },
+        "displayAt": {
+          "$ref": "#/$defs/DisplayAt"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration",
+          "description": "How long the work is shown, in seconds"
+        },
+        "note": {
+          "$ref": "#/$defs/Note"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the work"
+        },
+        "slug": {
+          "$ref": "#/$defs/Slug"
+        },
+        "license": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/LicenseMode"
+        },
+        "display": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/DisplayPrefs"
+        },
+        "ref": {
+          "type": "string",
+          "description": "URI of an external Ref Manifest. Overrides inlineManifest",
+          "format": "uri"
+        },
+        "override": {
+          "type": "object",
+          "description": "Fields that override values from the Ref Manifest"
+        },
+        "inlineManifest": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json",
+          "description": "A full Ref Manifest carried in the document"
+        },
+        "renditions": {
+          "type": "array",
+          "description": "Other renditions of the work source presents, in the publisher's order of preference",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Rendition"
+          }
+        },
+        "repro": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/ReproBlock"
+        },
+        "provenance": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/ProvenanceBlock"
+        },
+        "channel": false,
+        "payloadHash": false
+      }
+    },
+    "LiveChildChannel": {
+      "$ref": "#/$defs/ChildChannel",
+      "type": "object",
+      "title": "Child channel, live",
+      "description": "Always the latest version at the address",
+      "properties": {
+        "payloadHash": false
+      }
+    },
+    "PinnedChildChannel": {
+      "$ref": "#/$defs/ChildChannel",
+      "type": "object",
+      "title": "Child channel, pinned",
+      "description": "Exactly the version whose signed content has this hash",
+      "required": ["payloadHash"],
+      "properties": {
+        "payloadHash": {
+          "$ref": "#/$defs/PayloadHash",
+          "description": "Hash of the child's signed content: the payload_hash its own signatures carry"
+        }
+      }
+    },
+    "ChildChannel": {
+      "type": "object",
+      "description": "What live and pinned child channels share. The fields that describe a work are refused: a child channel describes itself in its own document",
+      "required": ["id", "channel"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryId"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist",
+          "format": "uri"
+        },
+        "displayAt": {
+          "$ref": "#/$defs/DisplayAt"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration",
+          "description": "The most time the child is given, in seconds. Omitted, it runs one pass"
+        },
+        "note": {
+          "$ref": "#/$defs/Note"
+        },
+        "source": false,
+        "title": false,
+        "slug": false,
+        "license": false,
+        "display": false,
+        "ref": false,
+        "override": false,
+        "inlineManifest": false,
+        "renditions": false,
+        "repro": false,
+        "provenance": false
+      }
+    },
+    "EntryId": {
+      "type": "string",
+      "description": "Identity of the entry within the channel (UUID). Kept when the channel is updated, so that a player recognizes the entry",
+      "format": "uuid"
+    },
+    "Slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "Duration": {
+      "type": "number",
+      "description": "Seconds, greater than zero",
+      "exclusiveMinimum": 0
+    },
+    "DateTime": {
+      "type": "string",
+      "description": "Date and time with seconds. With Z or an offset it names one instant everywhere; without, it is read in the local time of the display. A date alone is refused",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)?$",
+      "examples": ["2027-01-02T09:00:00-08:00", "2027-01-02T17:00:00Z", "2027-01-02T09:00:00"]
+    },
+    "DisplayAt": {
+      "$ref": "#/$defs/DateTime",
+      "description": "From when the entry is shown (spec §5)"
+    },
+    "Note": {
+      "type": "object",
+      "description": "A text card",
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration",
+          "description": "How long the card is shown, in seconds",
+          "default": 20
+        },
+        "title": {
+          "type": "string",
+          "description": "Heading shown above the text",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "author": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
+          "description": "Who wrote the text"
+        }
+      }
+    },
+    "Rendition": {
+      "type": "object",
+      "description": "Another encoding or delivery of the work that source presents",
+      "required": ["uri", "mediaType"],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "Media type of what uri serves, such as video/mp4",
+          "pattern": "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+( *;.*)?$"
+        }
+      }
+    },
+    "Satellite": {
+      "type": "object",
+      "description": "A channel published around this one, such as a burn record or a set of mementos",
+      "required": ["channel", "kind"],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "description": "Absolute URI of the satellite: a 2.0 channel, a 1.x channel or a 1.x playlist",
+          "format": "uri"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Open vocabulary, such as burn, mementos, catalog, launch-party"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "note": {
+          "type": "string",
+          "description": "One paragraph of context shown with the section",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "PayloadHash": {
+      "type": "string",
+      "description": "SHA-256 of a document's signed content (spec §7.2)",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "Signature": {
+      "type": "object",
+      "required": ["alg", "kid", "ts", "payload_hash", "role", "sig"],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "description": "Signature algorithm",
+          "enum": ["ed25519", "eip191", "ecdsa-secp256k1", "ecdsa-p256"]
+        },
+        "kid": {
+          "type": "string",
+          "description": "The signing key, as a DID",
+          "pattern": "^did:[a-z]+:.+$"
+        },
+        "ts": {
+          "type": "string",
+          "description": "When the signature was made",
+          "format": "date-time"
+        },
+        "payload_hash": {
+          "$ref": "#/$defs/PayloadHash"
+        },
+        "role": {
+          "type": "string",
+          "description": "What the signer says it signs as. Does not decide who the publisher is; kid does",
+          "enum": ["publisher", "feed", "curator", "agent", "institution", "licensor"]
+        },
+        "sig": {
+          "type": "string",
+          "description": "Signature bytes, base64url without padding",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    }
+  }
+}

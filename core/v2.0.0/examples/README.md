@@ -1,0 +1,20 @@
+# Channel examples
+
+Documents for [`../schemas/channel.json`](../schemas/channel.json), described in [`../spec.md`](../spec.md). Nothing here is normative.
+
+| File | Shows |
+|:-----|:------|
+| `works-only.json` | Episode One: works A and B |
+| `child-channels-only.json` | child channels only, both live |
+| `mixed.json` | a work and a live child channel |
+| `with-pin.json` | the channel of spec §2 and §5.7: a work, a live child, a pinned child |
+| `pinned-child.json` | Episode Two: work C. The document `with-pin.json` pins |
+| `holds-1x-playlist.json` | a 1.x playlist as a child channel |
+| `rejected/*.json` | channels that **MUST** be refused |
+
+CI checks that the schema accepts the files here and refuses every file in `rejected/`.
+
+- Each rejected file changes one thing in `mixed.json`, or in `with-pin.json` for `payload-hash-malformed.json`, and is named after the change. It is signed again after the change, so its signatures verify and its shape is the only thing wrong.
+- The signatures are real, made with throwaway keys that are not kept in this repository.
+- `payloadHash` in `with-pin.json` is the hash of `pinned-child.json`, and its `ipfs://` address is the CID of that file. Editing `pinned-child.json` changes both.
+- The `example.com` addresses serve nothing.
