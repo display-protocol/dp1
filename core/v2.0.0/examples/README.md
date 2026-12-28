@@ -10,11 +10,12 @@ Documents for [`../schemas/channel.json`](../schemas/channel.json), described in
 | `with-pin.json` | the channel of spec §2 and §5.7: a work, a live child, a pinned child |
 | `pinned-child.json` | Episode Two: work C. The document `with-pin.json` pins |
 | `holds-1x-playlist.json` | a 1.x playlist as a child channel |
+| `child-in-place.json` | a child channel written in place, holding another one that holds a work and a live child |
 | `rejected/*.json` | channels that **MUST** be refused |
 
 CI checks that the schema accepts the files here and refuses every file in `rejected/`.
 
-- Each rejected file changes one thing in `mixed.json`, or in `with-pin.json` for `payload-hash-malformed.json`, and is named after the change. It is signed again after the change, so its signatures verify and its shape is the only thing wrong.
+- Each rejected file changes one thing: in `mixed.json`, in `with-pin.json` for `payload-hash-malformed.json`, or in `child-in-place.json` for the files named `in-place-*`, and is named after the change. It is signed again after the change, so its signatures verify and its shape is the only thing wrong.
 - The signatures are real, made with throwaway keys that are not kept in this repository.
 - `payloadHash` in `with-pin.json` is the hash of `pinned-child.json`, and its `ipfs://` address is the CID of that file. Editing `pinned-child.json` changes both.
 - The `example.com` addresses serve nothing.

@@ -16,12 +16,13 @@ DP-1 1.x has two documents: a playlist, which holds works, and a channel, which 
 
 | Term | Meaning |
 |:-----|:--------|
-| **Channel** | A signed document with an ordered list of entries. |
+| **Channel** | An ordered list of entries under one title. It is a signed document of its own, or it is written in place inside another channel. |
 | **Entry** | One member of that list: a work or a child channel. |
 | **Work** | An entry that names something to show, by `source`. |
-| **Child channel** | An entry that names another channel, by `channel`. Seen from the child, the channel holding the entry is its **parent**. |
-| **Live** | A child channel that always follows the latest version at its address. |
-| **Pinned** | A child channel fixed to one version by `payloadHash`. |
+| **Child channel** | An entry that is itself a channel. The channel whose list holds the entry is its **parent**. |
+| **In place** | A child channel written inside its parent, in the same document. |
+| **Live** | A child channel named by address that always follows the latest version at its address. |
+| **Pinned** | A child channel named by address and fixed to one version by `payloadHash`. |
 | **Publisher** | The one party that owns a channel and may change it. |
 | **Curator** | A person or organization credited on a channel. |
 | **Pass** | One run through the entries on show, from the first to past the last. |
@@ -36,7 +37,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | Reproduction, provenance | 1.2.0 §5, §6. The producer rule on `chainId` applies to every 2.0 document |
 | Signature objects, algorithms, finding a key from `kid` | 1.2.0 §7.1, with the changes in §7 below. The legacy signature is not carried over |
 | License modes, transport, error codes | 1.2.0 §7.2, §8, §14 |
-| Capsules | 1.2.0 §9, for a channel that holds works only. How a capsule carries child channels is not defined in this draft |
+| Capsules | 1.2.0 §9, for a document that names no child by address. How a capsule carries live and pinned children is not defined in this draft |
 | Ref Manifest, Profile, and the Entity that names a person or organization | [ref-manifest.md](../v1.2.0/ref-manifest.md), [profile.md](../v1.2.0/profile.md) |
 
 ---
@@ -85,7 +86,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | `signatures` | array | **REQUIRED** | **MUST** include the publisher's. A feed signature is optional (§7). |
 | `slug` | string | OPTIONAL | Name used in the channel's address: lowercase letters, digits and single hyphens. |
 | `curators` | array of Entity | OPTIONAL | Credit only. |
-| `defaults` | object | OPTIONAL | `duration`, `display` and `license` for this document's own works. **MUST NOT** be applied to a child channel or to anything inside one. |
+| `defaults` | object | OPTIONAL | `duration`, `display` and `license` for the works directly in this channel's `contents`. **MUST NOT** be applied to a child channel or to anything inside one. |
 | `summary` | string | OPTIONAL | Description, 1–2000 characters. |
 | `coverImage` | string (URI) | OPTIONAL | Cover image. |
 | `links` | array of Link | OPTIONAL | Articles, events and news about the channel, in the order to show them. Ref Manifest `Link`. |
@@ -93,7 +94,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | `note` | Note | OPTIONAL | Text card shown before the channel starts (§2.1). |
 | `satellites` | array of Satellite | OPTIONAL | Channels shown on this channel's page. Not part of playback (§2.2). |
 
-**Names that are refused.** `items`, `playlists`, `version`, `visibility`, `dynamicQuery` and `signature` belong to 1.x. A 2.0 document that carries one of them at the top level is invalid.
+**Names that are refused.** `items`, `playlists`, `version`, `visibility`, `dynamicQuery` and `signature` belong to 1.x. A 2.0 document that carries one of them, at the top level or on a child channel in place, is invalid.
 
 **Unknown members.** A reader **MUST** ignore any other member it does not know, and **MUST** keep it when it passes the document on: every member is part of what was signed.
 
@@ -123,40 +124,69 @@ A satellite is a channel published around this one, such as a burn record or a s
 
 ## 3 · Works and child channels
 
-Every entry is exactly one of three kinds. The fields it carries say which.
+Every entry is exactly one of four kinds. The fields it carries say which.
 
 | Kind | Recognized by | Which version plays |
 |:-----|:--------------|:--------------------|
 | Work | `source` | – |
+| Child channel, in place | `contents` | the one written in the document |
 | Child channel, live | `channel`, no `payloadHash` | the latest at the address |
 | Child channel, pinned | `channel` and `payloadHash` | the one whose hash matches, and no other |
 
-An entry with both `source` and `channel`, or with neither, is invalid.
+An entry has exactly one of `source`, `contents` and `channel`. An entry with two of them, or with none, is invalid.
 
-| Field | Work | Live | Pinned | Meaning |
-|:------|:-----|:-----|:-------|:--------|
-| `id` | **REQUIRED** | **REQUIRED** | **REQUIRED** | UUID, unique within the document. A publisher **MUST** keep it when updating the channel: a player recognizes the entry by it (§5.5). |
-| `source` | **REQUIRED** | refused | refused | URI of the work. |
-| `channel` | refused | **REQUIRED** | **REQUIRED** | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
-| `payloadHash` | refused | refused | **REQUIRED** | Hash of the child's signed content (§3.2). |
-| `displayAt` | OPTIONAL | OPTIONAL | OPTIONAL | From when the entry is shown (§5.4). |
-| `duration` | OPTIONAL | OPTIONAL | OPTIONAL | Seconds, greater than zero. Work: how long it is shown. Child channel: the most time it is given (§5.2). |
-| `note` | OPTIONAL | OPTIONAL | OPTIONAL | Text card shown before the entry. |
-| `title`, `slug`, `license`, `display`, `ref`, `override`, `inlineManifest`, `renditions`, `repro`, `provenance` | OPTIONAL | refused | refused | As on a 1.x playlist item. |
+| Field | Work | In place | Live | Pinned | Meaning |
+|:------|:-----|:---------|:-----|:-------|:--------|
+| `id` | **REQUIRED** | **REQUIRED** | **REQUIRED** | **REQUIRED** | UUID, unique in the whole document, entries inside children in place included. A publisher **MUST** keep it when updating the channel: a player recognizes the entry by it (§5.5). |
+| `source` | **REQUIRED** | refused | refused | refused | URI of the work. |
+| `contents` | refused | **REQUIRED** | refused | refused | The child's own entries, at least one, each of any of the four kinds (§3.2). |
+| `channel` | refused | refused | **REQUIRED** | **REQUIRED** | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
+| `payloadHash` | refused | refused | refused | **REQUIRED** | Hash of the child's signed content (§3.3). |
+| `displayAt` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | From when the entry is shown (§5.4). |
+| `duration` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | Seconds, greater than zero. Work: how long it is shown. Child channel: the most time it is given (§5.2). |
+| `note` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | Text card shown before the entry. |
+| `title` | OPTIONAL | **REQUIRED** | refused | refused | Work: as on a 1.x playlist item. In place: the child's display name, 1–200 characters. |
+| `curators`, `defaults`, `summary`, `coverImage`, `links`, `openAt` | – | OPTIONAL | – | – | As on a channel document (§2). They have no meaning on the other kinds. |
+| `slug`, `license`, `display`, `ref`, `override`, `inlineManifest`, `renditions`, `repro`, `provenance` | OPTIONAL | refused | refused | refused | As on a 1.x playlist item. |
 
-A child channel's title, credits and description are in its own document, so the entry does not carry them.
+A live or pinned child has its title, credits and description in its own document, so the entry does not carry them.
 
 ### 3.1 Work
 
-The optional fields of a work mean what they mean in 1.x: `inlineManifest` and `renditions` as in [Playlist Extension](../../extensions/playlists/playlist.md) §3.6 and §3.9, the others as in 1.2.0 §3.2. Values resolve in the same order, the last one set winning: channel `defaults`, `inlineManifest`, `ref`, the work's own fields.
+The optional fields of a work mean what they mean in 1.x: `inlineManifest` and `renditions` as in [Playlist Extension](../../extensions/playlists/playlist.md) §3.6 and §3.9, the others as in 1.2.0 §3.2. Values resolve in the same order, the last one set winning: `defaults` of the channel whose `contents` holds the work, `inlineManifest`, `ref`, the work's own fields.
 
-### 3.2 Pinned child channel
+### 3.2 Child channel in place
+
+A channel can be written inside its parent, so a publisher does not have to publish it somewhere first:
+
+```json
+{
+  "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
+  "title": "Episode One",
+  "displayAt": "2027-01-02T09:00:00-08:00",
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e21",
+      "source": "https://cdn.example.com/episode-one/a/index.html",
+      "duration": 300
+    }
+  ]
+}
+```
+
+- It is part of the document that holds it. It belongs to that document's publisher, is covered by that document's signatures, and follows that document's version.
+- `dpVersion`, `publisher`, `signatures`, `created` and `satellites` belong to a channel document and are refused on it. Its `curators` are a credit, as anywhere.
+- It has no address, so no other document can name it. To be used in more than one place, or to be published by somebody else, a channel needs a document of its own.
+- To change it, the publisher changes and signs the document that holds it.
+- It may hold any of the four kinds of entry, another child in place included. An invalid entry anywhere inside it makes the whole document invalid.
+
+### 3.3 Pinned child channel
 
 `payloadHash` is the hash of the child document computed by the rules of the child's own version: §7.2 for a 2.0 channel, 1.2.0 §7.1 for a 1.x document. It is the same value the child's own signatures carry as `payload_hash`. It does not cover the child's signatures, so a signature added later does not break the pin.
 
 - A player **MUST** compute the hash from the document it fetched, never read it from the document's signatures. When it differs from `payloadHash`, the player **MUST** skip the entry (rule 6 in §5.3).
 - A matching hash does not replace verification. The child is still verified by its own version's rules.
-- A pin fixes one document, not everything below it. A live child inside a pinned channel stays live.
+- A pin fixes one document. A child in place is part of that document and is fixed with it; a live child inside it stays live.
 - The address **SHOULD** always serve that version: a content address such as `ipfs://`, or an address where the host keeps old versions. Behind an address that moves on, the pin stops playing once the child is updated.
 
 ---
@@ -189,7 +219,7 @@ document → read the version → verify by that version's rules → play by tha
 
 ```
 open a channel
-  → read its version → verify it by that version
+  → read its version → verify it by that version      (a child in place: done with the document that holds it)
   → find the entries on show
   → walk them in order, from the first
         work           → show it until it ends
@@ -213,27 +243,27 @@ For a work, `duration` includes the value inherited from `defaults` (§3.1). For
 
 ### 5.3 Rules
 
-A **latest time** is the most recent `displayAt` in the document that has already passed. A document may have none.
+Each channel has a **latest time**: the most recent `displayAt` among the entries directly in its own `contents` that has already passed. Times inside a child channel, in place or not, belong to that child. A channel may have no latest time.
 
 | # | Situation | The player **MUST** |
 |:--|:----------|:--------------------|
-| 1 | Which entries are on show | take the entries whose `displayAt` is the latest time, together when several share it, plus every entry with no `displayAt`; keep them in document order; play no other entry |
+| 1 | Which entries are on show | take the entries whose `displayAt` is the latest time, together when several share it, plus every entry with no `displayAt`; keep them in the order of `contents`; play no other entry |
 | 2 | A channel is opened | start at the first entry on show |
 | 3 | A new `displayAt` arrives | switch at once to the first entry of that time, without waiting for the running entry or note to end |
 | 4 | Channels are open inside one another | watch the times of every open channel, parent and child. When two arrive at the same moment, the outermost channel's counts, and the switch closes the channels inside it |
 | 5 | A live child is entered | fetch the latest version, each time it is entered. When the fetch fails, use the last copy that verified, if it has one |
 | 6 | A pinned child is entered | compute its hash and skip the entry when it differs from `payloadHash`. A copy whose hash matches needs no new fetch |
-| 7 | A child is inside a pinned child | treat it by its own kind: live stays live |
+| 7 | A child is inside a pinned child | treat it by its own kind: live stays live. A child in place is part of the pinned document |
 | 8 | A child is entered again | run it from its start |
 | 9 | An entry cannot play | skip it and go on to the next. This covers a fetch that fails with no copy to use, a bad signature, a wrong hash, a version that is not supported, an invalid document, and a child with nothing on show |
-| 10 | A child is a channel already open above it, or is deeper than the player supports | skip it (§5.6) |
+| 10 | A live or pinned child is a document already open above it, or any child is deeper than the player supports | skip it (§5.6) |
 | 11 | A whole pass had nothing that could play | in a child channel: have the parent skip the entry. In the channel the viewer opened: show an idle screen, and start again when a new time arrives |
 | 12 | The viewer presses Next | act as if the running work had just ended |
 | 13 | There is a `note` | show an entry's note before that entry, each time it is entered; show a channel's note once each time the channel is opened, not again when it repeats |
 
 - **Rule 5.** Asking the host whether its copy changed counts as a fetch.
 - **Rule 11.** While idle, a player **SHOULD** also try again from time to time, since an entry may have been skipped for a network failure.
-- **Rule 13.** A note does not use up the `duration` of what it introduces: an entry's note is outside that entry's `duration`, and a channel's note is outside the `duration` of the entry that opened the channel. Notes inside a child's pass are part of that pass. A player **MAY** let the viewer dismiss a note early.
+- **Rule 13.** A note does not use up the `duration` of what it introduces: an entry's note is outside that entry's `duration`, and a channel's note is outside the `duration` of the entry that opened the channel. A child in place has one `note`, which is both. Notes inside a child's pass are part of that pass. A player **MAY** let the viewer dismiss a note early.
 
 How one entry gives way to the next on the screen is up to the player.
 
@@ -253,23 +283,26 @@ These are the 1.x rules of Playlist Extension §3.5.2.
 
 ### 5.5 When what is on show changes
 
-The entries on show change when a time arrives. They can also change when the player reads a newer version of an open channel, when the display wakes from sleep, or when its clock or time zone is changed. The player **MUST** then find the entries on show again and take the first case that fits:
+The entries on show change when a time arrives. They can also change when the player reads a newer version of an open document, when the display wakes from sleep, or when its clock or time zone is changed. The player **MUST** then find the entries on show again and take the first case that fits:
 
 1. The latest time is later than it was → a new time arrived: rule 3.
-2. The running entry, recognized by its `id`, is still on show → keep playing it. When its `source`, `channel` or `payloadHash` changed, start it again.
+2. The running entry, recognized by its `id`, is still on show → keep playing it. When its `source`, `channel` or `payloadHash` was changed, added or removed, start it again.
 3. Otherwise → go to the first entry on show.
+
+A child in place changes together with the document that holds it. The player starts with the document's own entries. When the running entry is a child in place and case 2 keeps it, the player goes on into that child and takes the first case that fits there, and so on down. New `contents` alone do not start a child in place again: a work that is still on show at every level plays on without a break.
 
 How often a player looks for a newer version of the channel the viewer opened is its own choice.
 
 ### 5.6 Levels and loops
 
-- The channel the viewer opened is level 1. A child is one level below its parent. A 1.x channel is one level, its playlists included.
+- The channel the viewer opened is level 1. A child is one level below its parent. A child in place is a level like any other. A 1.x channel is one level, its playlists included.
 - Every player **MUST** support at least 4 levels.
-- Two documents are the same channel when their `id` is the same, whatever address they came from. A child that is the same channel as one already open above it is a loop.
+- Two documents are the same channel when the `id` of the document is the same, whatever address they came from. A live or pinned child whose document is already open above it is a loop, however many children in place lie between them.
+- A child in place cannot be a loop itself: its `id` is an entry id, and it is never compared with a document's. What it holds can be: a live child inside it that names the document it is written in.
 
 ### 5.7 Example
 
-The channel in §2. Episode One holds works A and B; the pinned child, Episode Two, holds work C. A, B and C each have a `duration`.
+The channel in §2. Episode One holds works A and B; the pinned child, Episode Two, holds work C. A, B and C each have a `duration`. Written in place, Episode One would play the same.
 
 | When (-08:00) | On screen | Rules |
 |:--------------|:----------|:------|
@@ -283,7 +316,7 @@ The channel in §2. Episode One holds works A and B; the pinned child, Episode T
 
 ## 6 · Nesting across versions
 
-Each document plays by its own version. Between a parent and a child only three things happen, whatever the versions are:
+Each document plays by its own version, and a child in place by the version of the document that holds it. Between a parent and a child only three things happen, whatever the versions are:
 
 | Event | Who decides |
 |:------|:------------|
@@ -312,7 +345,7 @@ A 1.x document cannot hold a 2.0 channel.
 
 | Party | Named by | Right |
 |:------|:---------|:------|
-| Publisher | `publisher`, exactly one, with `key` | owns the channel; the only one who may change it |
+| Publisher | `publisher`, exactly one, with `key` | owns the channel and every child in place inside it; the only one who may change them |
 | Curator | `curators` | none; a credit |
 | Feed, institution, agent, licensor | a signature with that `role` | none; a statement by the signer |
 
@@ -335,7 +368,7 @@ A signature object has the fields it has in 1.x:
 
 The hash and the signature are made in this order:
 
-1. Take the whole document without `signatures`.
+1. Take the whole document without `signatures`. Children in place are part of it.
 2. Write it in canonical form, JCS ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)), as UTF-8 with no BOM, followed by one line feed (byte `0x0A`).
 3. Hash those bytes with SHA-256. `payload_hash` is the result written as text.
 4. Sign the 32 bytes of the hash, not the text in `payload_hash`. With `eip191` those 32 bytes are the message.
@@ -346,13 +379,13 @@ These are the bytes 1.x documents are signed over. 1.2.0 §7.1 mentions the line
 
 A reader **MUST** accept a 2.0 channel only when all of these hold:
 
-1. It is valid under [`schemas/channel.json`](schemas/channel.json), and its entry `id`s are unique.
+1. It is valid under [`schemas/channel.json`](schemas/channel.json), and its entry `id`s are unique at every depth.
 2. It has a signature whose `kid` equals `publisher.key`.
 3. That signature's `payload_hash` equals the hash computed from the document, and its `sig` verifies with the key `kid` names.
 
 A reader **SHOULD** verify the other signatures too. One that is missing or does not verify does not make the channel invalid; it only means the reader **MUST NOT** rely on what it states.
 
-A channel's signatures do not cover its children. Each child is verified on its own, when it is entered.
+The signatures cover a child in place, so it is verified with the document and never on its own. They do not cover a live or pinned child: each is a document of its own, verified when it is entered.
 
 ### 7.4 Changing a channel
 
@@ -370,8 +403,9 @@ A new version of a channel is a new signed document with the same `id` and the s
 
 - The list takes `publisher`, `curator`, `limit` and `offset`, and answers `total`, `limit`, `offset` and `channels`, as the 1.x list does (Channel Extension §6.1). Each member of `channels` has `id`, `title`, `publisher` and `created`, and `slug`, `curators` and `coverImage` when the channel has them.
 - `/api/v2` serves 2.0 documents only. `/api/v1/*` is unchanged and keeps serving 1.x documents at the addresses they have today.
+- A child in place has no address and is not listed on its own. It is served inside the document that holds it.
 - A channel does not need a feed. It may live on IPFS or in a file, which is why a feed signature is optional.
-- `/api/v2/channels/{id}` serves the latest version, so it suits a live child. A pinned child needs an address that keeps serving its version (§3.2). How a feed offers one is not defined in this draft.
+- `/api/v2/channels/{id}` serves the latest version, so it suits a live child. A pinned child needs an address that keeps serving its version (§3.3). How a feed offers one is not defined in this draft.
 
 ---
 
@@ -399,6 +433,7 @@ Every 1.x document stays valid, byte for byte, and nobody signs one again.
 | `version` on a channel | `dpVersion` |
 | `satellites[].playlist` | `satellites[].channel` |
 | a playlist belongs to its curator | a channel belongs to its publisher |
+| a channel names each playlist by address | a channel names a child by address or holds it in place |
 | item `id` optional | entry `id` required |
 | `slug` required on a channel | `slug` optional |
 | feed signature required on a channel | optional |
@@ -415,9 +450,9 @@ Nothing implements 2.0 yet. What each part will need:
 
 | Part | Needs |
 |:-----|:------|
-| Libraries (`dp1-go`, `dp1-js`) | choose rules by version; the 2.0 schema; the publisher signature; `payloadHash` |
+| Libraries (`dp1-go`, `dp1-js`) | choose rules by version; the 2.0 schema; the publisher signature; `payloadHash`; entry `id`s unique at every depth |
 | Feed | `/api/v2/channels`; the replacement rule in §7.4; an address for a fixed version |
-| Catalog | store entries of three kinds; follow live children; read 1.x and 2.0 side by side |
+| Catalog | store entries of four kinds; follow live children; take in children in place, which have no document of their own; read 1.x and 2.0 side by side |
 | Apps and sites | show channels inside channels; open a child from its parent |
 | Players, FF1 included | the rules in §5 and §6; accept the `publisher` role. 2.0 channels are published for a player only once it has these |
-| This specification | how a capsule carries child channels; an address for a fixed version on a feed |
+| This specification | how a capsule carries live and pinned children; an address for a fixed version on a feed |
