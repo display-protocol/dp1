@@ -102,7 +102,7 @@
   "$defs": {
     "Contents": {
       "type": "array",
-      "description": "The entries of a channel, in playing order. Each is a work or a child channel: named by address (live or pinned), which is preferred, or written in place. Entry ids are unique in the whole document, entries of children in place included",
+      "description": "The entries of a channel, in playing order. Each is a work or a child channel: named by address (live or pinned), which is preferred, or written in place. Entry ids are unique within this list, which this schema cannot check; another contents of the document may repeat one",
       "minItems": 1,
       "items": {
         "oneOf": [
@@ -343,7 +343,7 @@
     },
     "EntryId": {
       "type": "string",
-      "description": "Identity of the entry within the document (UUID). Kept when the channel is updated, so that a player recognizes the entry",
+      "description": "Identity of the entry within the contents that holds it (UUID). Kept when the channel is updated, so that a player recognizes the entry",
       "format": "uuid"
     },
     "Slug": {

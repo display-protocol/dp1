@@ -1,0 +1,60 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a08",
+  "title": "Two Groups, One Work",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e91",
+      "title": "Drawings",
+      "contents": [
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e93",
+          "title": "Work A",
+          "source": "https://cdn.example.com/episode-one/a/index.html",
+          "duration": 300
+        }
+      ]
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e92",
+      "title": "Favorites",
+      "contents": [
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e93",
+          "title": "Work A",
+          "source": "https://cdn.example.com/episode-one/a/index.html",
+          "duration": 300
+        },
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e94",
+          "title": "Work B",
+          "source": "https://cdn.example.com/episode-one/b.mp4",
+          "display": {
+            "loop": false
+          }
+        }
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:5b70d0a99abd2a7dad14820716eebe4aed3b45a6ebc7b268941f3c10a79631ce",
+      "role": "publisher",
+      "sig": "JISf9cDkYHBhSpqBCVr9j8uN1onAmxKOZFVKfbRljf7vqCzx6wXYuJK2AViibcq5_VKTMy0ebhmaMpRQyp7aDQ"
+    }
+  ]
+}

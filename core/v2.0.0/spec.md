@@ -137,7 +137,7 @@ An entry has exactly one of `source`, `channel` and `contents`. An entry with tw
 
 | Field | Work | Live | Pinned | In place | Meaning |
 |:------|:-----|:-----|:-------|:---------|:--------|
-| `id` | **REQUIRED** | **REQUIRED** | **REQUIRED** | **REQUIRED** | UUID, unique in the whole document, entries inside children in place included. A publisher **MUST** keep it when updating the channel: a player recognizes the entry by it (§5.5). |
+| `id` | **REQUIRED** | **REQUIRED** | **REQUIRED** | **REQUIRED** | UUID, unique within the `contents` that holds the entry. The same `id` **MAY** appear in another `contents` of the document, such as one work in two children in place; those are separate entries. A publisher **MUST** keep it when updating the channel: a player recognizes the entry by it (§5.5). |
 | `source` | **REQUIRED** | refused | refused | refused | URI of the work. |
 | `channel` | refused | **REQUIRED** | **REQUIRED** | refused | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
 | `payloadHash` | refused | refused | **REQUIRED** | refused | Hash of the child's signed content (§3.3). |
@@ -304,7 +304,7 @@ These are the 1.x rules of Playlist Extension §3.5.2.
 The entries on show change when a time arrives. They can also change when the player reads a newer version of an open document, when the display wakes from sleep, or when its clock or time zone is changed. The player **MUST** then find the entries on show again and take the first case that fits:
 
 1. The latest time is later than it was → a new time arrived: rule 3.
-2. The running entry, recognized by its `id`, is still on show → keep playing it. When its `source`, `channel` or `payloadHash` was changed, added or removed, start it again.
+2. The running entry, recognized by its `id` within the `contents` that holds it, is still on show → keep playing it. When its `source`, `channel` or `payloadHash` was changed, added or removed, start it again.
 3. Otherwise → go to the first entry on show.
 
 A child in place changes together with the document that holds it. The player starts with the document's own entries. When the running entry is a child in place and case 2 keeps it, the player goes on into that child and takes the first case that fits there, and so on down. New `contents` alone do not start a child in place again: a work that is still on show at every level plays on without a break.
@@ -397,7 +397,7 @@ These are the bytes 1.x documents are signed over. 1.2.0 §7.1 mentions the line
 
 A reader **MUST** accept a 2.0 channel only when all of these hold:
 
-1. It is valid under [`schemas/channel.json`](schemas/channel.json), and its entry `id`s are unique at every depth.
+1. It is valid under [`schemas/channel.json`](schemas/channel.json), and no entry `id` repeats within one `contents`, at any depth.
 2. It has a signature whose `kid` equals `publisher.key`.
 3. That signature's `payload_hash` equals the hash computed from the document, and its `sig` verifies with the key `kid` names.
 
@@ -468,7 +468,7 @@ Nothing implements 2.0 yet. What each part will need:
 
 | Part | Needs |
 |:-----|:------|
-| Libraries (`dp1-go`, `dp1-js`) | choose rules by version; the 2.0 schema; the publisher signature; `payloadHash`; entry `id`s unique at every depth |
+| Libraries (`dp1-go`, `dp1-js`) | choose rules by version; the 2.0 schema; the publisher signature; `payloadHash`; entry `id`s unique within each `contents` |
 | Feed | `/api/v2/channels`; the replacement rule in §7.4; an address for a fixed version |
 | Catalog | store entries of four kinds; follow live children; take in children in place, which have no document of their own; read 1.x and 2.0 side by side |
 | Apps and sites | show channels inside channels; open a child from its parent |
