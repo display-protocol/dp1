@@ -20,9 +20,9 @@ DP-1 1.x has two documents: a playlist, which holds works, and a channel, which 
 | **Entry** | One member of that list: a work or a child channel. |
 | **Work** | An entry that names something to show, by `source`. |
 | **Child channel** | An entry that is itself a channel. The channel whose list holds the entry is its **parent**. |
-| **In place** | A child channel written inside its parent, in the same document. |
 | **Live** | A child channel named by address that always follows the latest version at its address. |
 | **Pinned** | A child channel named by address and fixed to one version by `payloadHash`. |
+| **In place** | A child channel written inside its parent, in the same document. |
 | **Publisher** | The one party that owns a channel and may change it. |
 | **Curator** | A person or organization credited on a channel. |
 | **Pass** | One run through the entries on show, from the first to past the last. |
@@ -129,24 +129,24 @@ Every entry is exactly one of four kinds. The fields it carries say which.
 | Kind | Recognized by | Which version plays |
 |:-----|:--------------|:--------------------|
 | Work | `source` | – |
-| Child channel, in place | `contents` | the one written in the document |
 | Child channel, live | `channel`, no `payloadHash` | the latest at the address |
 | Child channel, pinned | `channel` and `payloadHash` | the one whose hash matches, and no other |
+| Child channel, in place | `contents` | the one written in the document |
 
-An entry has exactly one of `source`, `contents` and `channel`. An entry with two of them, or with none, is invalid.
+An entry has exactly one of `source`, `channel` and `contents`. An entry with two of them, or with none, is invalid.
 
-| Field | Work | In place | Live | Pinned | Meaning |
-|:------|:-----|:---------|:-----|:-------|:--------|
+| Field | Work | Live | Pinned | In place | Meaning |
+|:------|:-----|:-----|:-------|:---------|:--------|
 | `id` | **REQUIRED** | **REQUIRED** | **REQUIRED** | **REQUIRED** | UUID, unique in the whole document, entries inside children in place included. A publisher **MUST** keep it when updating the channel: a player recognizes the entry by it (§5.5). |
 | `source` | **REQUIRED** | refused | refused | refused | URI of the work. |
-| `contents` | refused | **REQUIRED** | refused | refused | The child's own entries, at least one, each of any of the four kinds (§3.2). |
-| `channel` | refused | refused | **REQUIRED** | **REQUIRED** | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
-| `payloadHash` | refused | refused | refused | **REQUIRED** | Hash of the child's signed content (§3.3). |
+| `channel` | refused | **REQUIRED** | **REQUIRED** | refused | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
+| `payloadHash` | refused | refused | **REQUIRED** | refused | Hash of the child's signed content (§3.3). |
+| `contents` | refused | refused | refused | **REQUIRED** | The child's own entries, at least one, each of any of the four kinds (§3.4). |
 | `displayAt` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | From when the entry is shown (§5.4). |
 | `duration` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | Seconds, greater than zero. Work: how long it is shown. Child channel: the most time it is given (§5.2). |
 | `note` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | Text card shown before the entry. |
-| `title` | OPTIONAL | **REQUIRED** | refused | refused | Work: as on a 1.x playlist item. In place: the child's display name, 1–200 characters. |
-| `curators`, `defaults`, `summary`, `coverImage`, `links`, `openAt` | – | OPTIONAL | – | – | As on a channel document (§2). They have no meaning on the other kinds. |
+| `title` | OPTIONAL | refused | refused | **REQUIRED** | Work: as on a 1.x playlist item. In place: the child's display name, 1–200 characters. |
+| `curators`, `defaults`, `summary`, `coverImage`, `links`, `openAt` | – | – | – | OPTIONAL | As on a channel document (§2). They have no meaning on the other kinds. |
 | `slug`, `license`, `display`, `ref`, `override`, `inlineManifest`, `renditions`, `repro`, `provenance` | OPTIONAL | refused | refused | refused | As on a 1.x playlist item. |
 
 A live or pinned child has its title, credits and description in its own document, so the entry does not carry them.
@@ -155,9 +155,36 @@ A live or pinned child has its title, credits and description in its own documen
 
 The optional fields of a work mean what they mean in 1.x: `inlineManifest` and `renditions` as in [Playlist Extension](../../extensions/playlists/playlist.md) §3.6 and §3.9, the others as in 1.2.0 §3.2. Values resolve in the same order, the last one set winning: `defaults` of the channel whose `contents` holds the work, `inlineManifest`, `ref`, the work's own fields.
 
-### 3.2 Child channel in place
+### 3.2 Child channel by address
 
-A channel can be written inside its parent, so a publisher does not have to publish it somewhere first:
+A publisher **SHOULD** name a child channel by its address, live or pinned, rather than write it in place:
+
+```json
+{
+  "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
+  "channel": "https://feed.example.com/api/v2/channels/episode-one",
+  "displayAt": "2027-01-02T09:00:00-08:00"
+}
+```
+
+- The parent stays small, however much the child holds. A child in place adds everything it holds to the parent, and after any change, however small, the publisher signs the whole document again and every reader downloads all of it again.
+- The child is a document of its own. It is published and changed on its own, whoever publishes it, and any number of channels can name it.
+- A live child follows its address: when its publisher updates it, the parent does not change. A pinned child stays at one version (§3.3).
+
+This is advice to publishers, not a condition a reader checks. There is no size limit, and a channel with children in place (§3.4) is as valid as any other.
+
+### 3.3 Pinned child channel
+
+`payloadHash` is the hash of the child document computed by the rules of the child's own version: §7.2 for a 2.0 channel, 1.2.0 §7.1 for a 1.x document. It is the same value the child's own signatures carry as `payload_hash`. It does not cover the child's signatures, so a signature added later does not break the pin.
+
+- A player **MUST** compute the hash from the document it fetched, never read it from the document's signatures. When it differs from `payloadHash`, the player **MUST** skip the entry (rule 6 in §5.3).
+- A matching hash does not replace verification. The child is still verified by its own version's rules.
+- A pin fixes one document. A child in place is part of that document and is fixed with it; a live child inside it stays live.
+- The address **SHOULD** always serve that version: a content address such as `ipfs://`, or an address where the host keeps old versions. Behind an address that moves on, the pin stops playing once the child is updated.
+
+### 3.4 Child channel in place
+
+A channel can also be written inside its parent. This is for a small child that has no document of its own, such as a few works under one title: the publisher does not have to publish it somewhere first.
 
 ```json
 {
@@ -179,15 +206,6 @@ A channel can be written inside its parent, so a publisher does not have to publ
 - It has no address, so no other document can name it. To be used in more than one place, or to be published by somebody else, a channel needs a document of its own.
 - To change it, the publisher changes and signs the document that holds it.
 - It may hold any of the four kinds of entry, another child in place included. An invalid entry anywhere inside it makes the whole document invalid.
-
-### 3.3 Pinned child channel
-
-`payloadHash` is the hash of the child document computed by the rules of the child's own version: §7.2 for a 2.0 channel, 1.2.0 §7.1 for a 1.x document. It is the same value the child's own signatures carry as `payload_hash`. It does not cover the child's signatures, so a signature added later does not break the pin.
-
-- A player **MUST** compute the hash from the document it fetched, never read it from the document's signatures. When it differs from `payloadHash`, the player **MUST** skip the entry (rule 6 in §5.3).
-- A matching hash does not replace verification. The child is still verified by its own version's rules.
-- A pin fixes one document. A child in place is part of that document and is fixed with it; a live child inside it stays live.
-- The address **SHOULD** always serve that version: a content address such as `ipfs://`, or an address where the host keeps old versions. Behind an address that moves on, the pin stops playing once the child is updated.
 
 ---
 
@@ -385,7 +403,7 @@ A reader **MUST** accept a 2.0 channel only when all of these hold:
 
 A reader **SHOULD** verify the other signatures too. One that is missing or does not verify does not make the channel invalid; it only means the reader **MUST NOT** rely on what it states.
 
-The signatures cover a child in place, so it is verified with the document and never on its own. They do not cover a live or pinned child: each is a document of its own, verified when it is entered.
+The signatures do not cover a live or pinned child: each is a document of its own, verified when it is entered. They do cover a child in place, so it is verified with the document and never on its own.
 
 ### 7.4 Changing a channel
 

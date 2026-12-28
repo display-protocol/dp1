@@ -102,14 +102,14 @@
   "$defs": {
     "Contents": {
       "type": "array",
-      "description": "The entries of a channel, in playing order. Each is a work or a child channel: in place, live or pinned. Entry ids are unique in the whole document, entries of children in place included",
+      "description": "The entries of a channel, in playing order. Each is a work or a child channel: named by address (live or pinned), which is preferred, or written in place. Entry ids are unique in the whole document, entries of children in place included",
       "minItems": 1,
       "items": {
         "oneOf": [
           { "$ref": "#/$defs/Work" },
-          { "$ref": "#/$defs/ChildChannelInPlace" },
           { "$ref": "#/$defs/LiveChildChannel" },
-          { "$ref": "#/$defs/PinnedChildChannel" }
+          { "$ref": "#/$defs/PinnedChildChannel" },
+          { "$ref": "#/$defs/ChildChannelInPlace" }
         ]
       }
     },
@@ -197,10 +197,69 @@
         "contents": false
       }
     },
+    "LiveChildChannel": {
+      "$ref": "#/$defs/ChildChannel",
+      "type": "object",
+      "title": "Child channel, live",
+      "description": "Always the latest version at the address",
+      "properties": {
+        "payloadHash": false
+      }
+    },
+    "PinnedChildChannel": {
+      "$ref": "#/$defs/ChildChannel",
+      "type": "object",
+      "title": "Child channel, pinned",
+      "description": "Exactly the version whose signed content has this hash",
+      "required": ["payloadHash"],
+      "properties": {
+        "payloadHash": {
+          "$ref": "#/$defs/PayloadHash",
+          "description": "Hash of the child's signed content: the payload_hash its own signatures carry"
+        }
+      }
+    },
+    "ChildChannel": {
+      "type": "object",
+      "description": "What live and pinned child channels share. The fields that describe a work are refused: a child named by address describes itself in its own document",
+      "required": ["id", "channel"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryId"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist",
+          "format": "uri"
+        },
+        "displayAt": {
+          "$ref": "#/$defs/DisplayAt"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration",
+          "description": "The most time the child is given, in seconds. Omitted, it runs one pass"
+        },
+        "note": {
+          "$ref": "#/$defs/Note"
+        },
+        "source": false,
+        "contents": false,
+        "title": false,
+        "slug": false,
+        "license": false,
+        "display": false,
+        "ref": false,
+        "override": false,
+        "inlineManifest": false,
+        "renditions": false,
+        "repro": false,
+        "provenance": false
+      }
+    },
     "ChildChannelInPlace": {
       "type": "object",
       "title": "Child channel, in place",
-      "description": "A channel written inside its parent. It has no address, belongs to the parent's publisher, and is covered by the signatures of the document that holds it. Refused here: what only a document of its own has, and the names a channel refuses at the top level",
+      "description": "A channel written inside its parent, for a small child that has no document of its own; otherwise a publisher should name the child by address (spec §3.2). It has no address, belongs to the parent's publisher, and is covered by the signatures of the document that holds it. Refused here: what only a document of its own has, and the names a channel refuses at the top level",
       "required": ["id", "title", "contents"],
       "properties": {
         "id": {
@@ -280,65 +339,6 @@
         "visibility": false,
         "dynamicQuery": false,
         "signature": false
-      }
-    },
-    "LiveChildChannel": {
-      "$ref": "#/$defs/ChildChannel",
-      "type": "object",
-      "title": "Child channel, live",
-      "description": "Always the latest version at the address",
-      "properties": {
-        "payloadHash": false
-      }
-    },
-    "PinnedChildChannel": {
-      "$ref": "#/$defs/ChildChannel",
-      "type": "object",
-      "title": "Child channel, pinned",
-      "description": "Exactly the version whose signed content has this hash",
-      "required": ["payloadHash"],
-      "properties": {
-        "payloadHash": {
-          "$ref": "#/$defs/PayloadHash",
-          "description": "Hash of the child's signed content: the payload_hash its own signatures carry"
-        }
-      }
-    },
-    "ChildChannel": {
-      "type": "object",
-      "description": "What live and pinned child channels share. The fields that describe a work are refused: a child named by address describes itself in its own document",
-      "required": ["id", "channel"],
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/EntryId"
-        },
-        "channel": {
-          "type": "string",
-          "description": "Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist",
-          "format": "uri"
-        },
-        "displayAt": {
-          "$ref": "#/$defs/DisplayAt"
-        },
-        "duration": {
-          "$ref": "#/$defs/Duration",
-          "description": "The most time the child is given, in seconds. Omitted, it runs one pass"
-        },
-        "note": {
-          "$ref": "#/$defs/Note"
-        },
-        "source": false,
-        "contents": false,
-        "title": false,
-        "slug": false,
-        "license": false,
-        "display": false,
-        "ref": false,
-        "override": false,
-        "inlineManifest": false,
-        "renditions": false,
-        "repro": false,
-        "provenance": false
       }
     },
     "EntryId": {

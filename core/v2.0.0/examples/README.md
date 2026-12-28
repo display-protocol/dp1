@@ -13,6 +13,16 @@ Documents for [`../schemas/channel.json`](../schemas/channel.json), described in
 | `child-in-place.json` | a child channel written in place, holding another one that holds a work and a live child |
 | `rejected/*.json` | channels that **MUST** be refused |
 
+Which kind of child channel to use:
+
+| Kind | Use it when | Example |
+|:-----|:------------|:--------|
+| By address, live | the usual choice: the parent stays small and follows the child's updates | `child-channels-only.json`, `mixed.json` |
+| By address, pinned | the parent must keep showing one exact version | `with-pin.json` |
+| In place | the child is small and has no document of its own | `child-in-place.json` |
+
+By address is preferred; spec §3.2 says why. Both ways are valid.
+
 CI checks that the schema accepts the files here and refuses every file in `rejected/`.
 
 - Each rejected file changes one thing: in `mixed.json`, in `with-pin.json` for `payload-hash-malformed.json`, or in `child-in-place.json` for the files named `in-place-*`, and is named after the change. It is signed again after the change, so its signatures verify and its shape is the only thing wrong.
