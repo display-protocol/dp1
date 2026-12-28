@@ -166,6 +166,48 @@ jobs:
           done
           exit $status
 
+      - name: Validate core v2.0.0 channel examples
+        run: |
+          # The steps above only look under extensions/. Here every example
+          # MUST pass channel.json and every rejected/ fixture, one fault
+          # each, MUST be refused by it.
+          mapfile -t schemas < "$RUNNER_TEMP/schemas.txt"
+          schema="core/v2.0.0/schemas/channel.json"
+          dir="core/v2.0.0/examples"
+          status=0
+          shopt -s nullglob
+          refs=()
+          for other in "${schemas[@]}"; do
+            [ "$other" = "$schema" ] || refs+=(-r "$other")
+          done
+
+          accepted=("$dir"/*.json)
+          rejected=("$dir"/rejected/*.json)
+          # An empty list would pass without checking anything.
+          if [ ${#accepted[@]} -eq 0 ] || [ ${#rejected[@]} -eq 0 ]; then
+            echo "❌ No examples or no rejected fixtures found in $dir"
+            exit 1
+          fi
+
+          # A schema that fails to load would also "refuse" every rejected/
+          # fixture. It fails here first, on the accepted examples.
+          echo "Validating ${#accepted[@]} example(s) in $dir against $schema"
+          ajv validate -s "$schema" "${refs[@]}" \
+            $(printf -- '-d %s ' "${accepted[@]}") \
+            --spec=draft2020 -c ajv-formats || status=1
+
+          echo "Checking ${#rejected[@]} fixture(s) in $dir/rejected are refused by $schema"
+          for bad in "${rejected[@]}"; do
+            if ajv validate -s "$schema" "${refs[@]}" -d "$bad" \
+                 --spec=draft2020 -c ajv-formats >/dev/null 2>&1; then
+              echo "❌ $bad validated, but it MUST be rejected"
+              status=1
+            else
+              echo "✓ $bad correctly rejected"
+            fi
+          done
+          exit $status
+
       - name: Validate JSON files syntax
         run: |
           echo "Validating JSON syntax..."
