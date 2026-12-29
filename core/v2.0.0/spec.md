@@ -16,8 +16,8 @@ DP-1 1.x has two documents: a playlist, which holds works, and a channel, which 
 
 The specification has two parts, as 1.x does:
 
-- **Core**, §1 to §8: the channel document, the three kinds of entry, versions, order and timing, the publisher and signatures.
-- **Extensions**, §9: the [Playlist Extension](../../extensions/playlists/playlist.md) and the [Content Rating Extension](../../extensions/content-rating/content-rating.md), used as they are published for 1.x. §9 says where their fields go in a channel and what differs.
+- **Core**, §1 to §7: the channel document, the three kinds of entry, versions, order and timing, the publisher and signatures.
+- **Extensions**, §8: the [Playlist Extension](../../extensions/playlists/playlist.md) and the [Content Rating Extension](../../extensions/content-rating/content-rating.md), used as they are published for 1.x. §8 says where their fields go in a channel and what differs.
 
 | Term | Meaning |
 |:-----|:--------|
@@ -32,15 +32,14 @@ The specification has two parts, as 1.x does:
 
 The words *playlist* and *item* appear below only where the text is about a 1.x document or quotes an extension written for 1.x.
 
-**Carried over from 1.2.0.** The parts of 1.2.0 listed here apply unchanged; where they say *playlist* read *channel*, and where they say *playlist item* read *work*. Nothing else of 1.2.0 applies to a 2.0 document, except where the text below refers to it. The extensions are in §9.
+**Carried over from 1.2.0.** The parts of 1.2.0 listed here apply unchanged; where they say *playlist* read *channel*, and where they say *playlist item* read *work*. Nothing else of 1.2.0 applies to a 2.0 document, except where the text below refers to it. The extensions are in §8.
 
 | Subject | Defined in |
 |:--------|:-----------|
 | Display preferences | [1.2.0 §4](../v1.2.0/spec.md) |
 | Reproduction, provenance | 1.2.0 §5, §6. The producer rule on `chainId` applies to every 2.0 document |
 | Signature objects, algorithms, finding a key from `kid` | 1.2.0 §7.1, with the changes in §6 below. The legacy signature is not carried over |
-| License modes, transport | 1.2.0 §7.2, §8 |
-| Capsules | 1.2.0 §9, for a document that names no child by address. How a capsule carries a child by address is not defined in this draft |
+| License modes | 1.2.0 §7.2 |
 | Ref Manifest, Profile, and the Entity that names a person or organization | [ref-manifest.md](../v1.2.0/ref-manifest.md), [profile.md](../v1.2.0/profile.md) |
 
 ---
@@ -64,7 +63,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "channel": "https://example.com/channels/episode-one.json",
       "displayAt": "2027-01-02T09:00:00-08:00"
     },
     {
@@ -93,14 +92,14 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | `publisher` | Entity | **REQUIRED** | Exactly one. `key` is required on it (§6). |
 | `contents` | array | **REQUIRED** | The entries, in playing order. At least one (§3). |
 | `signatures` | array | **REQUIRED** | **MUST** include the publisher's. A feed signature is optional (§6). |
-| `slug` | string | OPTIONAL | Name used in the channel's address: lowercase letters, digits and single hyphens. |
+| `slug` | string | OPTIONAL | A readable name for the channel: lowercase letters, digits and single hyphens. |
 | `defaults` | object | OPTIONAL | `duration`, `display` and `license` for the works directly in this channel's `contents`. **MUST NOT** be applied to a child channel or to anything inside one. |
 
-A channel document **MAY** also carry extension fields, such as `curators` above. §9.1 lists them.
+A channel document **MAY** also carry extension fields, such as `curators` above. §8.1 lists them.
 
 **Names that are refused.** `items`, `playlists`, `version`, `visibility`, `dynamicQuery` and `signature` belong to 1.x documents. A 2.0 document that carries one of them, at the top level or on a child channel in place, is invalid.
 
-**Unknown members.** A document **MAY** carry other members. One that is not defined here **MUST** be ignored, and **MUST** be kept when the document is passed on: every member is part of what was signed.
+**Unknown members.** A document **MAY** carry other members. One that is not defined here has no meaning in 2.0 and does not make the document invalid. It is still part of what is signed (§6.2).
 
 ---
 
@@ -127,7 +126,7 @@ An entry has exactly one of `source`, `channel` and `contents`. An entry with tw
 | `defaults` | – | – | OPTIONAL | As on a channel document (§2). It has no meaning on the other kinds. |
 | `slug`, `license`, `display`, `ref`, `override`, `repro`, `provenance` | OPTIONAL | refused | refused | As on a 1.x playlist item. |
 
-An entry **MAY** also carry extension fields: `displayAt` and `note` on every kind, others on some (§9.1).
+An entry **MAY** also carry extension fields: `displayAt` and `note` on every kind, others on some (§8.1).
 
 A child by address has its title, credits and description in its own document, so the entry does not carry them.
 
@@ -141,7 +140,7 @@ A publisher **SHOULD** name a child channel by its address rather than write it 
 
 ### 3.3 Child channel in place
 
-A channel can also be written inside its parent, as Episode Two is in §2. This is for a small child that has no document of its own, such as a few works under one title: the publisher does not have to publish it somewhere first.
+A channel can also be written inside its parent, as Episode Two is in §2. This is for a small child that has no document of its own, such as a few works under one title.
 
 It is also how a publisher holds a specific snapshot of a channel: what is written in place changes only when the parent is signed again. A child by address inside it still follows its address.
 
@@ -162,10 +161,8 @@ A 2.0 document has `dpVersion` exactly `2.0.0`. Each document, a child named by 
 
 - **Order.** `contents` is the playing order. A child channel stands at its place in that order: its own contents play once, then the parent goes on.
 - **`duration`.** On a work, how long it is shown. On a child channel, the most time it is given.
-- **`displayAt`.** It has the meaning given in [Playlist Extension §3.5](../../extensions/playlists/playlist.md), and counts only in the `contents` that holds the entry. It is part of what a 2.0 document says, so honoring it is not optional, although §3.5.5 of the extension lets it be ignored.
+- **`displayAt`.** It has the meaning given in [Playlist Extension §3.5](../../extensions/playlists/playlist.md), and counts only in the `contents` that holds the entry. It is part of what a 2.0 document means: the allowance in §3.5.5 of the extension to ignore it does not apply.
 - **1.x children.** A child may be a 1.x playlist or a 1.x channel, which keeps its 1.x meaning. A 1.x document cannot hold a 2.0 channel.
-
-How many levels a client opens, and what it does with a channel that contains itself, is up to the client.
 
 ---
 
@@ -203,7 +200,7 @@ The hash and the signature are made in this order:
 3. Hash those bytes with SHA-256. `payload_hash` is the result written as text.
 4. Sign the 32 bytes of the hash, not the text in `payload_hash`. With `eip191` those 32 bytes are the message.
 
-These are the bytes 1.x documents are signed over. 1.2.0 §7.1 mentions the line feed only as "LF line terminators"; it is spelled out here because a hash made without it matches no other implementation.
+These are the bytes 1.x documents are signed over. 1.2.0 §7.1 mentions the line feed only as "LF line terminators"; it is spelled out here because without it the hash is a different one.
 
 ### 6.3 What makes a channel valid
 
@@ -223,26 +220,11 @@ A new version of a channel is a new document with the same `id` and the same `pu
 
 ---
 
-## 7 · Address on the feed
+## 7 · Compatibility with 1.x
 
-| Request | Returns |
-|:--------|:--------|
-| `GET /api/v2/channels` | a page of the feed's 2.0 channels |
-| `GET /api/v2/channels/{id}` | the latest version of the channel document, whole and as signed |
-| `GET /api/v2/channels/{slug}` | the same, for a channel that has a `slug` on this feed |
+1.x documents do not change. Every one stays valid, byte for byte, with the same signatures and the same party who may change it. `visibility`, `dynamicQuery` and the legacy signature keep their meaning inside 1.x documents.
 
-- The list takes `publisher`, `curator`, `limit` and `offset`, and answers `total`, `limit`, `offset` and `channels`, as the 1.x list does (Channel Extension §6.1). Each member of `channels` has `id`, `title`, `publisher` and `created`, and `slug`, `curators` and `coverImage` when the channel has them.
-- `/api/v2` serves 2.0 documents only. `/api/v1/*` is unchanged and keeps serving 1.x documents at the addresses they have today.
-- A child in place has no address and is not listed on its own. It is served inside the document that holds it.
-- A channel does not need a feed. It may live on IPFS or in a file, which is why a feed signature is optional.
-
----
-
-## 8 · Compatibility with 1.x
-
-1.x documents do not change. Every one stays valid, byte for byte, at the same address, with the same signatures and the same party who may change it. `visibility`, `dynamicQuery` and the legacy signature keep their meaning inside 1.x documents.
-
-A 1.x document is brought to 2.0 as a new channel, with a new `id` and its publisher's signature. The old document stays at its address.
+A 1.x document is brought to 2.0 as a new channel, with a new `id` and its publisher's signature. The old document stays as it is.
 
 | 1.x | 2.0 |
 |:----|:----|
@@ -262,7 +244,7 @@ Both 1.x schemas require a list that 2.0 does not have, `items` or `playlists`, 
 
 ---
 
-## 9 · Extensions
+## 8 · Extensions
 
 This part defines no field. It says which extension fields a 2.0 channel uses, where they go, and what differs from the extensions' own text.
 
@@ -272,10 +254,10 @@ This part defines no field. It says which extension fields a 2.0 channel uses, w
 | [Content Rating Extension](../../extensions/content-rating/content-rating.md) v0.1.0 | `contentRating`, `contentReasons` |
 
 - Both are written for 1.x. Where they say *playlist* read *channel*; where they say *playlist item* read *entry*, or *work* for a field only a work has. The core sections they cite are those of 1.2.0, and §6 above replaces 1.2.0 §7.1.
-- Each field keeps the meaning its extension gives it, except where §5 or §9.2 says otherwise.
+- Each field keeps the meaning its extension gives it, except where §5 or §8.2 says otherwise.
 - The [Channel Extension](../../extensions/channels/channel.md) is for 1.x channels only. What it added is in the core now.
 
-### 9.1 Where each field goes
+### 8.1 Where each field goes
 
 At every depth, all of them optional:
 
@@ -288,17 +270,17 @@ At every depth, all of them optional:
 | `inlineManifest`, `renditions` | – | refused | refused | yes | Playlist Extension §3.6, §3.9 |
 | `contentRating`, `contentReasons` | – | refused | refused | yes | Content Rating Extension §3 |
 
-- **–** means the field has no meaning there. It is ignored like any member that is not defined (§2).
+- **–** means the field has no meaning there. It is like any member that is not defined (§2).
 - `visibility` and `dynamicQuery` stay in the Playlist Extension for 1.x playlists. A 2.0 channel refuses them (§2).
 - A content label belongs to one work. The works inside a child channel are labeled one by one.
 
-### 9.2 What differs
+### 8.2 What differs
 
 | The extension says | In a 2.0 channel |
 |:-------------------|:-----------------|
 | `satellites[].playlist` is the address of a playlist, which stays a member of `channel.playlists[]` (Playlist Extension §3.8) | The member keeps its name, and may also name a 2.0 channel or a 1.x channel. A satellite is not an entry: only `contents` says what the channel holds |
-| A consumer that does not implement Content Rating accepts its fields unread (Content Rating Extension §4.4) | The shape of its fields is part of what makes a 2.0 document valid (§6.3), so a malformed label makes the document invalid |
+| A document may be accepted with its content rating fields unread (Content Rating Extension §4.4) | The shape of those fields is part of what makes a 2.0 document valid (§6.3), so a malformed label makes the document invalid |
 
-### 9.3 Validation
+### 8.3 Validation
 
 [`schemas/channel_with_extensions.json`](schemas/channel_with_extensions.json) applies `channel.json` and the schemas of both extensions, unmodified, to the document and to every entry at every depth. `channel.json` alone checks the core part only; it does not make a document valid.

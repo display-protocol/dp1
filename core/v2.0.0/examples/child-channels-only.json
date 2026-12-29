@@ -17,7 +17,7 @@
   "openAt": "2027-01-02T09:00:00-08:00",
   "satellites": [
     {
-      "playlist": "https://feed.example.com/api/v2/channels/season-one-mementos",
+      "playlist": "https://example.com/channels/season-one-mementos.json",
       "kind": "mementos",
       "title": "Mementos"
     }
@@ -25,12 +25,12 @@
   "contents": [
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "channel": "https://example.com/channels/episode-one.json",
       "displayAt": "2027-01-02T09:00:00-08:00"
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
-      "channel": "https://feed.example.com/api/v2/channels/episode-two",
+      "channel": "https://example.com/channels/episode-two.json",
       "displayAt": "2027-02-06T09:00:00-08:00",
       "note": {
         "text": "Next: Episode Two."
@@ -42,17 +42,17 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:4ab5ad7c5bcb95c7ae369e292b193eba35d7728ed2b94eb9dc25762103400dba",
+      "payload_hash": "sha256:ed0f892ddbabf67db42e6c17ee6e880021367bdce99b7d4da1d6d4126b11cde1",
       "role": "publisher",
-      "sig": "xm_g065RnYj-8lsdIkUbCHR2gtKq5bhqLbXaCCYIYwJv4tlDADvMnkqjKSO5qbMOPS8T3C2nqjhY2zuH_FdoCA"
+      "sig": "pYDXdNJND-rY7dvzvulZ-hpxItPdwmtsT5AEd03ES5kTR6raKIPyalBsJ0kWdPcfwecajag6hALlYvqg0GkFAg"
     },
     {
       "alg": "ed25519",
       "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:4ab5ad7c5bcb95c7ae369e292b193eba35d7728ed2b94eb9dc25762103400dba",
+      "payload_hash": "sha256:ed0f892ddbabf67db42e6c17ee6e880021367bdce99b7d4da1d6d4126b11cde1",
       "role": "feed",
-      "sig": "EZYfjrFBU9WS0kfmoC4HbvEH5UxxPX_76CpEVZkJEq4gAmEqukS3IrsmJc5fOyKdC1nvOFaHRW0GbG89tgXKBA"
+      "sig": "e7CzBeSWznJ6WajCsWoMbOw7W47FviyTw5zXuN2hZ48B2D-IcoMR99UrMJ6tXPOG6_evGhyE3s2p-ucFNtHxBA"
     }
   ]
 }

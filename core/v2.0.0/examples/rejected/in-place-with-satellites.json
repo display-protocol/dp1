@@ -65,7 +65,7 @@
             },
             {
               "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e76",
-              "channel": "https://feed.example.com/api/v2/channels/shorts",
+              "channel": "https://example.com/channels/shorts.json",
               "duration": 600
             }
           ]
@@ -73,7 +73,7 @@
       ],
       "satellites": [
         {
-          "playlist": "https://feed.example.com/api/v2/channels/season-one-mementos",
+          "playlist": "https://example.com/channels/season-one-mementos.json",
           "kind": "mementos"
         }
       ]
@@ -84,9 +84,9 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:d8f7fa80984780146916a9fe620e4102a6635fbed26ad80926a29febdccdfc7f",
+      "payload_hash": "sha256:7ca9d35b94645f6e3d2997936eb7b14d369e8f602c62bf3de9bd2a4eeabf76de",
       "role": "publisher",
-      "sig": "zEHvKWBXrVKpMVpa9ays66Fx6B7HanEXRTGDify4JGqkj95r7BUDI9aZKuMAwGO2bpJkKqpb3TK9WFEdRBimDg"
+      "sig": "JozXEL2_lD2auU1o0DRNtjdqZT4tM-jkOxmuvPnnxRsgJTQUihHkRZuy5WquOPARs_cWfPFp4R2FTytNlFVYAg"
     }
   ]
 }

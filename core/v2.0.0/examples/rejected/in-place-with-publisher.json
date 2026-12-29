@@ -65,7 +65,7 @@
             },
             {
               "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e76",
-              "channel": "https://feed.example.com/api/v2/channels/shorts",
+              "channel": "https://example.com/channels/shorts.json",
               "duration": 600
             }
           ]
@@ -88,9 +88,9 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:4b175487e6bc5626ea74490215e173e0c79bbefc4c598c85f735008a7024a4f8",
+      "payload_hash": "sha256:f1fc64bfc3cc479a284ae8a10971d5adb3f69bb0f0a8c8d5d4c3d10f1eab6845",
       "role": "publisher",
-      "sig": "N2x4tv0D8wD68J5OX8aLITFkqvvncvBXhfmt5BlE_H4mPv7BEPQbuMZzLIxGqnmEuoHEQ_zHom_AZ47hOTWCAg"
+      "sig": "ZKs6Il48XrrR4rV8PTftU7owHowDnLfI-tu-ReNCojP9BzYm4VnKo4q38NQvaTwZ81L64sb3vdjAbm4uZJmUCw"
     }
   ]
 }

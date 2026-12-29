@@ -21,7 +21,7 @@
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "channel": "https://example.com/channels/episode-one.json",
       "duration": 1800,
       "contentRating": "mature"
     }
@@ -31,9 +31,9 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:5a33a6be2e7b503da3590739d1d32d6da3ddf03071148352836af326cc69e226",
+      "payload_hash": "sha256:9433911a022e4481470b92a54c1ccedc08080c4a0c80df80b0096bc52fd3006a",
       "role": "publisher",
-      "sig": "ehI4LD6j6WDl-fw79PBmRZ0fF9O1xBk-zGHszOYRJ79HKrE6mR8Vi0-1VMGsq3rZ0vHasxQiSlipm84wxw-wCw"
+      "sig": "S4ePXmYW6fwq4iZPpJMIcGwe5nVZeKpiCMZGiUMnIcrOtAqZQ6VQ9c99mRT7AoPQCPzLzRgU3a32HUWmLBoVAg"
     }
   ]
 }

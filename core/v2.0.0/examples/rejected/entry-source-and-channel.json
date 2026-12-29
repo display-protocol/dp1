@@ -18,11 +18,11 @@
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e01",
       "source": "https://cdn.example.com/season-one/intro.html",
       "duration": 60,
-      "channel": "https://feed.example.com/api/v2/channels/episode-one"
+      "channel": "https://example.com/channels/episode-one.json"
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "channel": "https://example.com/channels/episode-one.json",
       "duration": 1800
     }
   ],
@@ -31,9 +31,9 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:68da6c4a1b15b98cec85487578f0e9d33d08e784093408957576c957e07d330e",
+      "payload_hash": "sha256:1a032fae4141f929d4c7296ed18b81848bf8bb5843a08c7dd910379173744d9c",
       "role": "publisher",
-      "sig": "5nVEdNAAZlZS_C6CWRac8xDGiYzY-AXWun5ULUEpz-V55iCB4diJ9ehPyIfTZfdl1wRIMAqa_pgWoa1y6TyjCg"
+      "sig": "eo_YuvCZrJR6YBUG_nTa_aM4QGgP1FTH4Fb6jnlqyiWv5QVcy_W1U9b0r9yP7TfLb-DEuFcFIp3sBza-fJ3xAQ"
     }
   ]
 }

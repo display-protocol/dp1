@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json",
   "title": "DP-1 Channel",
-  "description": "DRAFT. The core part of a channel document: a signed, ordered list of works, child channels, or both. The fields the extensions supply are not checked here; channel_with_extensions.json checks both parts, and a document is valid only under that one (spec §6.3, §9). Six names of 1.x documents are refused on a channel (items, playlists, version, visibility, dynamicQuery, signature).",
+  "description": "DRAFT. The core part of a channel document: a signed, ordered list of works, child channels, or both. The fields the extensions supply are not checked here; channel_with_extensions.json checks both parts, and a document is valid only under that one (spec §6.3, §8). Six names of 1.x documents are refused on a channel (items, playlists, version, visibility, dynamicQuery, signature).",
   "type": "object",
   "required": ["dpVersion", "id", "title", "created", "publisher", "contents", "signatures"],
   "properties": {
@@ -18,7 +18,7 @@
     },
     "slug": {
       "$ref": "#/$defs/Slug",
-      "description": "Name used in the channel's address"
+      "description": "A readable name for the channel"
     },
     "title": {
       "type": "string",

@@ -17,7 +17,7 @@
   "openAt": "2027-01-02T09:00:00-08:00",
   "satellites": [
     {
-      "playlist": "https://feed.example.com/api/v2/channels/season-one-mementos",
+      "playlist": "https://example.com/channels/season-one-mementos.json",
       "kind": "mementos",
       "title": "Mementos"
     }
@@ -25,12 +25,12 @@
   "contents": [
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "channel": "https://example.com/channels/episode-one.json",
       "displayAt": "2027-01-02"
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
-      "channel": "https://feed.example.com/api/v2/channels/episode-two",
+      "channel": "https://example.com/channels/episode-two.json",
       "displayAt": "2027-02-06T09:00:00-08:00",
       "note": {
         "text": "Next: Episode Two."
@@ -42,17 +42,17 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:3c2f6e8c23b874a8c2cbc8c9a19c7a6bdba2caf1860677678ba5747b41ea9d84",
+      "payload_hash": "sha256:4dca09c7b3d87fc15abcedd8cd47248a3c0ea77407c29fac16d8b721462b23d6",
       "role": "publisher",
-      "sig": "Vrbs6R6DwQ0L8-C5n5Wy7owriNeh6s4YWDIfvHjJ75dkQRw5k2yudqb8JTNKGPjvcjcGB4KU_6wx6q7mwtf7CQ"
+      "sig": "UoNbJ1MghmcD9I7HTxJxonxgK41GkVqSYgPOAu5VOmnQzrPqD8Ka69dpcS8f6Yh2T-9I0YCtVJq0f1__3DdqDg"
     },
     {
       "alg": "ed25519",
       "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:3c2f6e8c23b874a8c2cbc8c9a19c7a6bdba2caf1860677678ba5747b41ea9d84",
+      "payload_hash": "sha256:4dca09c7b3d87fc15abcedd8cd47248a3c0ea77407c29fac16d8b721462b23d6",
       "role": "feed",
-      "sig": "BEp0UanVSBHne8lX7GX6Vd6AOuwwkg0nIE52OI8VQvwg3lj8gGd7mxgO-xkyRQSE6JXOcOCDqPMsvVGu_j0hBQ"
+      "sig": "kfmmfEsn4SRQObksmC5kQOAbd8T0bpA4Xnp9L2o3S6lE3ngwXcbjj6at3say6TRw1LT7gm3VYg2_WcMZE1TdBA"
     }
   ]
 }

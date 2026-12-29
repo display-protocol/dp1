@@ -21,7 +21,7 @@
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "channel": "https://example.com/channels/episode-one.json",
       "duration": 1800,
       "contents": [
         {
@@ -36,9 +36,9 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:9f1cf0e0af1f3d8109122ffc85c36e3b3abebb43a13299b2cec35e53a39dcb58",
+      "payload_hash": "sha256:4a6a2dae87c8c5ffc592c93c39fb3ecef3c53319afe9d5d5d571f3267db5b24f",
       "role": "publisher",
-      "sig": "-Boji2M4rHsn83xdpdpS92HZQoat5CKIU53LnQoLVrjYeKAKo9DuELIC4mCgPEnJR3iqJgd9DXON17rERBJ5AA"
+      "sig": "ilUlvqalm4H1PMF_r8hbRI_jAI-VhBtmE4LN8Cy4ygYmv5EYdG34TeJrfs1ThkgwiWpWq_Tnis-la2XW5LUZBQ"
     }
   ]
 }
