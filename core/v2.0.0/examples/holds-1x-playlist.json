@@ -1,0 +1,38 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a06",
+  "slug": "daily-and-more",
+  "title": "Daily and More",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e61",
+      "channel": "https://feed.example.com/api/v1/playlists/daily",
+      "duration": 3600
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e62",
+      "channel": "https://example.com/channels/episode-one.json"
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:e993dc91ee5d4eabc8c378434636e0110e20bbd194cd19e5718438c8d8ab6df3",
+      "role": "publisher",
+      "sig": "35hHu8R21GdDO5whYDRvN-9i-Fgv8eKrlgU85smYUt39rTO-FZ6Ypw3kHXCkt7Pjl6f7M1ljUpXLxolZscpsDw"
+    }
+  ]
+}

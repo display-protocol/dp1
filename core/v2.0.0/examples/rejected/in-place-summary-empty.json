@@ -1,0 +1,86 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a07",
+  "slug": "season-in-one-document",
+  "title": "Season in One Document",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "curators": [
+    {
+      "name": "Alice Example"
+    }
+  ],
+  "defaults": {
+    "duration": 60
+  },
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e71",
+      "source": "https://cdn.example.com/season-one/intro.html"
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e72",
+      "title": "Episode One",
+      "displayAt": "2027-01-02T09:00:00-08:00",
+      "duration": 3600,
+      "note": {
+        "text": "Welcome to Episode One.",
+        "duration": 10
+      },
+      "curators": [
+        {
+          "name": "Bob Example"
+        }
+      ],
+      "summary": "",
+      "defaults": {
+        "duration": 300
+      },
+      "contents": [
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e73",
+          "title": "Work A",
+          "source": "https://cdn.example.com/episode-one/a/index.html"
+        },
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e74",
+          "title": "Interlude",
+          "contents": [
+            {
+              "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e75",
+              "title": "Work B",
+              "source": "https://cdn.example.com/episode-one/b.mp4",
+              "display": {
+                "loop": false
+              }
+            },
+            {
+              "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e76",
+              "channel": "https://example.com/channels/shorts.json",
+              "duration": 600
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:92b70dfbbb11fee85f351bee336a46f7d6ef1da67f1c425243ab2677ec91ce4a",
+      "role": "publisher",
+      "sig": "J5_ocJpjLNtlqnweDkh65tEoVUgklMdyfA70Eq-82I3Kf2Qjz1EdiMY9bQPxG3lQv5vp1_v0Xu2-JxUTN06nBA"
+    }
+  ]
+}

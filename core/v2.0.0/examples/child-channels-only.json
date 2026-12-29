@@ -1,0 +1,58 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a05",
+  "slug": "all-episodes",
+  "title": "All Episodes",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "openAt": "2027-01-02T09:00:00-08:00",
+  "satellites": [
+    {
+      "channel": "https://example.com/channels/season-one-mementos.json",
+      "kind": "mementos",
+      "title": "Mementos"
+    }
+  ],
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
+      "channel": "https://example.com/channels/episode-one.json",
+      "displayAt": "2027-01-02T09:00:00-08:00"
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
+      "channel": "https://example.com/channels/episode-two.json",
+      "displayAt": "2027-02-06T09:00:00-08:00",
+      "note": {
+        "text": "Next: Episode Two."
+      }
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:578a57943b707b9149df4b26baef3ab0fe4190b46e58798b0a1b07177e6fd4aa",
+      "role": "publisher",
+      "sig": "N1F-b8xr0V51cOxbL9kXUf854AxM85gTxYPt2Vie5Ae4ImGQnHV3yMjhdmdNo219sKppmzYsqv7V_50C3y6XCA"
+    },
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:578a57943b707b9149df4b26baef3ab0fe4190b46e58798b0a1b07177e6fd4aa",
+      "role": "feed",
+      "sig": "5XObbmjEsCyPkhpsT_FCNjj8j0OMhrDiqQDHKTwJGznfd0AMoxfWbfv6lKI3pHATGxL1LEYqZOFkag48NP2PBA"
+    }
+  ]
+}

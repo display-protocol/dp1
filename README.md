@@ -8,6 +8,7 @@ DP-1 is an open, vendor-neutral protocol for signed digital art playlists and op
 - Version pointer: [`core/latest`](core/latest)
 - Source of truth: [`core/v1.2.0/spec.md`](core/v1.2.0/spec.md)
 - Previous release, frozen: [`core/v1.1.0/spec.md`](core/v1.1.0/spec.md)
+- Draft, not released: [`core/v2.0.0/spec.md`](core/v2.0.0/spec.md), which merges playlist and channel into one Channel document
 
 ## Validate first
 

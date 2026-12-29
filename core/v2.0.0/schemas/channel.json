@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json",
+  "title": "DP-1 Channel",
+  "description": "DRAFT. The core part of a channel document: a signed, ordered list of works, child channels, or both. The fields the extensions supply are not checked here; channel_with_extensions.json checks both parts, and a document is valid only under that one (spec §6.3, §8). Six names of 1.x documents are refused on a channel (items, playlists, version, visibility, dynamicQuery, signature).",
+  "type": "object",
+  "required": ["dpVersion", "id", "title", "created", "publisher", "contents", "signatures"],
+  "properties": {
+    "dpVersion": {
+      "type": "string",
+      "description": "Version of the DP-1 specification the document follows (spec §4)",
+      "const": "2.0.0"
+    },
+    "id": {
+      "type": "string",
+      "description": "Identity of the channel (UUID). The same in every version of the channel",
+      "format": "uuid"
+    },
+    "slug": {
+      "$ref": "#/$defs/Slug",
+      "description": "A readable name for the channel"
+    },
+    "title": {
+      "type": "string",
+      "description": "Display name of the channel",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "created": {
+      "type": "string",
+      "description": "When the channel was created",
+      "format": "date-time"
+    },
+    "publisher": {
+      "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
+      "description": "The one party that owns the channel and may change it. key is required: the publisher's signature is the one whose kid equals it (spec §6)",
+      "type": "object",
+      "required": ["key"]
+    },
+    "contents": {
+      "$ref": "#/$defs/Contents"
+    },
+    "defaults": {
+      "$ref": "#/$defs/Defaults"
+    },
+    "signatures": {
+      "type": "array",
+      "description": "Must include the publisher's signature (spec §6), which this schema cannot check. A feed signature is optional",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Signature"
+      }
+    },
+    "items": false,
+    "playlists": false,
+    "version": false,
+    "visibility": false,
+    "dynamicQuery": false,
+    "signature": false
+  },
+  "$defs": {
+    "Contents": {
+      "type": "array",
+      "description": "The entries of a channel, in the order they are displayed. Each is a work or a child channel: named by address, which is preferred, or written in place. Entry ids are unique within this list, which this schema cannot check; another contents of the document may repeat one",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/Work" },
+          { "$ref": "#/$defs/ChildChannelByAddress" },
+          { "$ref": "#/$defs/ChildChannelInPlace" }
+        ]
+      }
+    },
+    "Defaults": {
+      "type": "object",
+      "description": "Values the works directly in this channel's contents inherit unless they set their own. Never applied to a child channel or to anything inside one",
+      "properties": {
+        "display": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/DisplayPrefs"
+        },
+        "license": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/LicenseMode"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration"
+        }
+      }
+    },
+    "Work": {
+      "type": "object",
+      "title": "Work",
+      "description": "One work, named by source",
+      "required": ["id", "source"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryId"
+        },
+        "source": {
+          "type": "string",
+          "description": "URI of the work",
+          "format": "uri"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration",
+          "description": "How long the work is shown, in seconds"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the work"
+        },
+        "slug": {
+          "$ref": "#/$defs/Slug"
+        },
+        "license": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/LicenseMode"
+        },
+        "display": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/DisplayPrefs"
+        },
+        "ref": {
+          "type": "string",
+          "description": "URI of an external Ref Manifest",
+          "format": "uri"
+        },
+        "override": {
+          "type": "object",
+          "description": "Fields that override values from the Ref Manifest"
+        },
+        "repro": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/ReproBlock"
+        },
+        "provenance": {
+          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/ProvenanceBlock"
+        },
+        "channel": false,
+        "contents": false
+      }
+    },
+    "ChildChannelByAddress": {
+      "type": "object",
+      "title": "Child channel, by address",
+      "description": "The latest version at the address. The fields that describe a work are refused: a child named by address describes itself in its own document",
+      "required": ["id", "channel"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryId"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist",
+          "format": "uri"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration",
+          "description": "The most time the child is given, in seconds"
+        },
+        "source": false,
+        "contents": false,
+        "title": false,
+        "slug": false,
+        "license": false,
+        "display": false,
+        "ref": false,
+        "override": false,
+        "repro": false,
+        "provenance": false
+      }
+    },
+    "ChildChannelInPlace": {
+      "type": "object",
+      "title": "Child channel, in place",
+      "description": "A channel written inside its parent, for a small child that has no document of its own or to hold a specific snapshot of a channel; otherwise a publisher should name the child by address (spec §3.2). It has no address, belongs to the parent's publisher, and is covered by the signatures of the document that holds it. Refused here: what only a document of its own has, and the names a channel refuses at the top level",
+      "required": ["id", "title", "contents"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntryId"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display name of the channel",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "contents": {
+          "$ref": "#/$defs/Contents"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration",
+          "description": "The most time the child is given, in seconds"
+        },
+        "defaults": {
+          "$ref": "#/$defs/Defaults"
+        },
+        "source": false,
+        "channel": false,
+        "dpVersion": false,
+        "publisher": false,
+        "signatures": false,
+        "created": false,
+        "slug": false,
+        "license": false,
+        "display": false,
+        "ref": false,
+        "override": false,
+        "repro": false,
+        "provenance": false,
+        "items": false,
+        "playlists": false,
+        "version": false,
+        "visibility": false,
+        "dynamicQuery": false,
+        "signature": false
+      }
+    },
+    "EntryId": {
+      "type": "string",
+      "description": "Identity of the entry within the contents that holds it (UUID). Kept when the channel is updated",
+      "format": "uuid"
+    },
+    "Slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "Duration": {
+      "type": "number",
+      "description": "Seconds, greater than zero",
+      "exclusiveMinimum": 0
+    },
+    "Signature": {
+      "type": "object",
+      "required": ["alg", "kid", "ts", "payload_hash", "role", "sig"],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "description": "Signature algorithm",
+          "enum": ["ed25519", "eip191", "ecdsa-secp256k1", "ecdsa-p256"]
+        },
+        "kid": {
+          "type": "string",
+          "description": "The signing key, as a DID",
+          "pattern": "^did:[a-z]+:.+$"
+        },
+        "ts": {
+          "type": "string",
+          "description": "When the signature was made",
+          "format": "date-time"
+        },
+        "payload_hash": {
+          "type": "string",
+          "description": "SHA-256 of the document's signed content (spec §6.2)",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "role": {
+          "type": "string",
+          "description": "What the signer says it signs as. Does not decide who the publisher is; kid does",
+          "enum": ["publisher", "feed", "curator", "agent", "institution", "licensor"]
+        },
+        "sig": {
+          "type": "string",
+          "description": "Signature bytes, base64url without padding",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    }
+  }
+}

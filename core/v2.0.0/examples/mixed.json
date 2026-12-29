@@ -1,0 +1,38 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a04",
+  "title": "Works and a Channel",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e01",
+      "source": "https://cdn.example.com/season-one/intro.html",
+      "duration": 60
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
+      "channel": "https://example.com/channels/episode-one.json",
+      "duration": 1800
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:08ccc60ece9f08dc9741e9baa6ae4f976102eb740c0fb314e8abdd1c6b12c5b7",
+      "role": "publisher",
+      "sig": "AmuihezrOHJ6Jn-It6H_twwqpxh5KLO3ePcFKC1MrOI4Ox7HF2jCNnfBmwOPvlpPVZHLq3B8Ljtyzyg2oKqlAA"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a02",
+  "slug": "episode-one",
+  "title": "Episode One",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "curators": [
+    {
+      "name": "Alice Example"
+    }
+  ],
+  "summary": "Two works, one after the other.",
+  "defaults": {
+    "duration": 300,
+    "display": {
+      "scaling": "fit",
+      "background": "#000000"
+    }
+  },
+  "note": {
+    "text": "Welcome to Episode One.",
+    "duration": 10
+  },
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e21",
+      "title": "Work A",
+      "source": "https://cdn.example.com/episode-one/a/index.html",
+      "license": "open",
+      "note": {
+        "title": "Work A",
+        "text": "Drawn anew on every run."
+      },
+      "provenance": {
+        "type": "onChain",
+        "contract": {
+          "chain": "evm",
+          "chainId": "eip155:1",
+          "standard": "erc721",
+          "address": "0x1234567890abcdef1234567890abcdef12345678",
+          "tokenId": "42"
+        }
+      }
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e22",
+      "title": "Work B",
+      "source": "https://cdn.example.com/episode-one/b.mp4",
+      "display": {
+        "loop": false
+      },
+      "renditions": [
+        {
+          "uri": "https://cdn.example.com/episode-one/b.m3u8",
+          "mediaType": "application/vnd.apple.mpegurl"
+        }
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:10f1f0fdc140596148e75636a4e9cc411bf7ff1b7bff93f6639a843d42a528bf",
+      "role": "publisher",
+      "sig": "k9CZfmvcCBsdkEAO8BSfto0X8Cb_bUCI2WJ8kgErDDJluY4qEEpJZfEZLo-3qfoJsEzfaKbXZOdSPvCUUMqwDg"
+    },
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:10f1f0fdc140596148e75636a4e9cc411bf7ff1b7bff93f6639a843d42a528bf",
+      "role": "feed",
+      "sig": "u7BDPuDkhl4i64odf-6u4UqwnKVfCZinFuewp-qy1yODHAV3TxOVYHmwSMGfRIFTnsXt6H9PGK0_OzJ7_xs2CA"
+    }
+  ]
+}

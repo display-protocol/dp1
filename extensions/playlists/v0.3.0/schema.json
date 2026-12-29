@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dp1.feralfile.com/extensions/playlists/v0.3.0/schema.json",
+  "title": "DP-1 Playlist Extension, for 2.0 channels",
+  "description": "DRAFT. The fields the Playlist Extension adds to a DP-1 2.0 channel. Each one is defined by reference to v0.2.0, except satellites, whose members name their channel by channel instead of playlist. v0.2.0 stays the version for 1.x documents",
+  "type": "object",
+  "properties": {
+    "note": {
+      "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/properties/note"
+    },
+    "openAt": {
+      "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/properties/openAt"
+    },
+    "curators": {
+      "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/properties/curators"
+    },
+    "summary": {
+      "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/properties/summary"
+    },
+    "coverImage": {
+      "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/properties/coverImage"
+    },
+    "links": {
+      "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/properties/links"
+    },
+    "satellites": {
+      "type": "array",
+      "description": "Smaller channels published around this one, such as a burn record or a set of mementos. They are sections of this channel, not entries of it (§2)",
+      "items": {
+        "$ref": "#/$defs/Satellite"
+      }
+    }
+  },
+  "$defs": {
+    "EntryExtension": {
+      "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/$defs/PlaylistItemExtension",
+      "description": "The fields for one entry of a channel: note, displayAt, renditions and inlineManifest, as in v0.2.0"
+    },
+    "Satellite": {
+      "type": "object",
+      "description": "Names a smaller channel published around this one. That channel is a document of its own",
+      "required": ["channel", "kind"],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "format": "uri",
+          "description": "Absolute URI of the satellite: a 2.0 channel, a 1.x channel or a 1.x playlist"
+        },
+        "kind": {
+          "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/$defs/Satellite/properties/kind"
+        },
+        "title": {
+          "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/$defs/Satellite/properties/title"
+        },
+        "note": {
+          "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/$defs/Satellite/properties/note"
+        }
+      }
+    }
+  }
+}
