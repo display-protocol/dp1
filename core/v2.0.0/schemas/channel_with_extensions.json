@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel_with_extensions.json",
+  "title": "DP-1 Channel with extensions (composed)",
+  "description": "DRAFT. Validates a whole 2.0 channel document: the core part (channel.json) and, unmodified, the schemas of the Playlist Extension v0.2.0 and the Content Rating Extension v0.1.0, on the document and on every entry at every depth (spec §11).",
+  "type": "object",
+  "allOf": [
+    { "$ref": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json" },
+    { "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json" },
+    { "$ref": "#/$defs/Entries" }
+  ],
+  "$defs": {
+    "Entries": {
+      "type": "object",
+      "description": "Applies the extensions to every entry of a channel, and through children in place to every depth",
+      "properties": {
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          }
+        }
+      }
+    },
+    "Entry": {
+      "type": "object",
+      "description": "What the extensions add to one entry. Which kind of entry it is, channel.json checks",
+      "allOf": [
+        {
+          "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/$defs/PlaylistItemExtension"
+        },
+        {
+          "if": { "required": ["source"] },
+          "then": {
+            "$ref": "https://dp1.feralfile.com/extensions/content-rating/v0.1.0/schema.json#/$defs/PlaylistItemExtension"
+          },
+          "else": { "$ref": "#/$defs/NotAWork" }
+        },
+        {
+          "if": { "required": ["contents"] },
+          "then": { "$ref": "#/$defs/ChildChannelInPlace" }
+        }
+      ]
+    },
+    "NotAWork": {
+      "type": "object",
+      "description": "Extension fields only a work has. Refused on a child channel rather than ignored, so that a content label there never goes unnoticed",
+      "properties": {
+        "inlineManifest": false,
+        "renditions": false,
+        "contentRating": false,
+        "contentReasons": false
+      }
+    },
+    "ChildChannelInPlace": {
+      "type": "object",
+      "description": "A child in place takes the extension fields of a channel document, except satellites: they are sections of a document's own page",
+      "allOf": [
+        { "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json" },
+        { "$ref": "#/$defs/Entries" }
+      ],
+      "properties": {
+        "satellites": false
+      }
+    }
+  }
+}

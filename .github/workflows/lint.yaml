@@ -169,10 +169,10 @@ jobs:
       - name: Validate core v2.0.0 channel examples
         run: |
           # The steps above only look under extensions/. Here every example
-          # MUST pass channel.json and every rejected/ fixture, one fault
-          # each, MUST be refused by it.
+          # MUST pass the composed schema (core part plus both extensions)
+          # and every rejected/ fixture, one fault each, MUST be refused by it.
           mapfile -t schemas < "$RUNNER_TEMP/schemas.txt"
-          schema="core/v2.0.0/schemas/channel.json"
+          schema="core/v2.0.0/schemas/channel_with_extensions.json"
           dir="core/v2.0.0/examples"
           status=0
           shopt -s nullglob

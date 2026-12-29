@@ -1,0 +1,92 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a07",
+  "slug": "season-in-one-document",
+  "title": "Season in One Document",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "curators": [
+    {
+      "name": "Alice Example"
+    }
+  ],
+  "defaults": {
+    "duration": 60
+  },
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e71",
+      "source": "https://cdn.example.com/season-one/intro.html"
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e72",
+      "title": "Episode One",
+      "displayAt": "2027-01-02T09:00:00-08:00",
+      "duration": 3600,
+      "note": {
+        "text": "Welcome to Episode One.",
+        "duration": 10
+      },
+      "curators": [
+        {
+          "name": "Bob Example"
+        }
+      ],
+      "summary": "Work A, then an interlude.",
+      "defaults": {
+        "duration": 300
+      },
+      "contents": [
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e73",
+          "title": "Work A",
+          "source": "https://cdn.example.com/episode-one/a/index.html"
+        },
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e74",
+          "title": "Interlude",
+          "contents": [
+            {
+              "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e75",
+              "title": "Work B",
+              "source": "https://cdn.example.com/episode-one/b.mp4",
+              "display": {
+                "loop": false
+              }
+            },
+            {
+              "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e76",
+              "channel": "https://feed.example.com/api/v2/channels/shorts",
+              "duration": 600
+            }
+          ]
+        }
+      ],
+      "satellites": [
+        {
+          "playlist": "https://feed.example.com/api/v2/channels/season-one-mementos",
+          "kind": "mementos"
+        }
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:d8f7fa80984780146916a9fe620e4102a6635fbed26ad80926a29febdccdfc7f",
+      "role": "publisher",
+      "sig": "zEHvKWBXrVKpMVpa9ays66Fx6B7HanEXRTGDify4JGqkj95r7BUDI9aZKuMAwGO2bpJkKqpb3TK9WFEdRBimDg"
+    }
+  ]
+}

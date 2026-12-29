@@ -1,0 +1,58 @@
+{
+  "dpVersion": "2.0.0",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a09",
+  "slug": "rated-works",
+  "title": "Rated Works",
+  "created": "2026-12-28T00:00:00Z",
+  "publisher": {
+    "name": "Example Institution",
+    "key": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+    "links": [
+      {
+        "type": "website",
+        "url": "https://example.com"
+      }
+    ]
+  },
+  "contents": [
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e01",
+      "title": "Work A",
+      "source": "https://cdn.example.com/rated/a.html",
+      "duration": 300,
+      "contentRating": "general"
+    },
+    {
+      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
+      "title": "Figure Studies",
+      "contents": [
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
+          "title": "Work B",
+          "source": "https://cdn.example.com/rated/b.html",
+          "duration": 300,
+          "contentRating": "mature",
+          "contentReasons": [
+            "nudity"
+          ]
+        },
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e04",
+          "title": "Work C",
+          "source": "https://cdn.example.com/rated/c.html",
+          "duration": 300
+        }
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
+      "ts": "2026-12-28T00:05:00Z",
+      "payload_hash": "sha256:87f2c140783d8bd643a2b2dd9cef96cbf37af0b50f4c0118e9be03a0f2d06fe1",
+      "role": "publisher",
+      "sig": "gL_hkem4891it61-P2UAFuulAtAW_K92aKZXEoG1obHIN4sXrsynQPqTeV9aO_YjCW2lXF-Gg_8aTlpNs9jJDw"
+    }
+  ]
+}

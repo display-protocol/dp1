@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json",
   "title": "DP-1 Channel",
-  "description": "DRAFT. A channel document: a signed, ordered list of works, child channels, or both. Six names of 1.x documents are refused at the top level (items, playlists, version, visibility, dynamicQuery, signature); any other unknown member is ignored.",
+  "description": "DRAFT. The core part of a channel document: a signed, ordered list of works, child channels, or both. The fields the extensions supply are not checked here; channel_with_extensions.json checks both parts, and a document is valid only under that one (spec §7.3, §11). Six names of 1.x documents are refused on a channel (items, playlists, version, visibility, dynamicQuery, signature).",
   "type": "object",
   "required": ["dpVersion", "id", "title", "created", "publisher", "contents", "signatures"],
   "properties": {
@@ -38,51 +38,11 @@
       "type": "object",
       "required": ["key"]
     },
-    "curators": {
-      "type": "array",
-      "description": "Credit only; gives no right to change the channel",
-      "items": {
-        "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity"
-      }
-    },
     "contents": {
       "$ref": "#/$defs/Contents"
     },
     "defaults": {
       "$ref": "#/$defs/Defaults"
-    },
-    "summary": {
-      "type": "string",
-      "description": "Description of the channel",
-      "minLength": 1,
-      "maxLength": 2000
-    },
-    "coverImage": {
-      "type": "string",
-      "description": "Cover image (ipfs://, https://, ar://)",
-      "format": "uri"
-    },
-    "links": {
-      "type": "array",
-      "description": "Editorial content about the channel, in the order to show it",
-      "items": {
-        "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Link"
-      }
-    },
-    "openAt": {
-      "$ref": "#/$defs/DateTime",
-      "description": "When the channel's subject became public, such as an exhibition's opening. For display and ordering; has no effect on playback"
-    },
-    "note": {
-      "$ref": "#/$defs/Note",
-      "description": "Text card shown once each time the channel is opened, before its first entry"
-    },
-    "satellites": {
-      "type": "array",
-      "description": "Channels shown as sections of this channel's page. Not part of playback",
-      "items": {
-        "$ref": "#/$defs/Satellite"
-      }
     },
     "signatures": {
       "type": "array",
@@ -142,15 +102,9 @@
           "description": "URI of the work",
           "format": "uri"
         },
-        "displayAt": {
-          "$ref": "#/$defs/DisplayAt"
-        },
         "duration": {
           "$ref": "#/$defs/Duration",
           "description": "How long the work is shown, in seconds"
-        },
-        "note": {
-          "$ref": "#/$defs/Note"
         },
         "title": {
           "type": "string",
@@ -167,24 +121,12 @@
         },
         "ref": {
           "type": "string",
-          "description": "URI of an external Ref Manifest. Overrides inlineManifest",
+          "description": "URI of an external Ref Manifest",
           "format": "uri"
         },
         "override": {
           "type": "object",
           "description": "Fields that override values from the Ref Manifest"
-        },
-        "inlineManifest": {
-          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json",
-          "description": "A full Ref Manifest carried in the document"
-        },
-        "renditions": {
-          "type": "array",
-          "description": "Other renditions of the work source presents, in the publisher's order of preference",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/Rendition"
-          }
         },
         "repro": {
           "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/ReproBlock"
@@ -232,15 +174,9 @@
           "description": "Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist",
           "format": "uri"
         },
-        "displayAt": {
-          "$ref": "#/$defs/DisplayAt"
-        },
         "duration": {
           "$ref": "#/$defs/Duration",
           "description": "The most time the child is given, in seconds. Omitted, it runs one pass"
-        },
-        "note": {
-          "$ref": "#/$defs/Note"
         },
         "source": false,
         "contents": false,
@@ -250,8 +186,6 @@
         "display": false,
         "ref": false,
         "override": false,
-        "inlineManifest": false,
-        "renditions": false,
         "repro": false,
         "provenance": false
       }
@@ -274,47 +208,12 @@
         "contents": {
           "$ref": "#/$defs/Contents"
         },
-        "displayAt": {
-          "$ref": "#/$defs/DisplayAt"
-        },
         "duration": {
           "$ref": "#/$defs/Duration",
           "description": "The most time the child is given, in seconds. Omitted, it runs one pass"
         },
-        "note": {
-          "$ref": "#/$defs/Note"
-        },
-        "curators": {
-          "type": "array",
-          "description": "Credit only",
-          "items": {
-            "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity"
-          }
-        },
         "defaults": {
           "$ref": "#/$defs/Defaults"
-        },
-        "summary": {
-          "type": "string",
-          "description": "Description of the channel",
-          "minLength": 1,
-          "maxLength": 2000
-        },
-        "coverImage": {
-          "type": "string",
-          "description": "Cover image (ipfs://, https://, ar://)",
-          "format": "uri"
-        },
-        "links": {
-          "type": "array",
-          "description": "Editorial content about the channel, in the order to show it",
-          "items": {
-            "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Link"
-          }
-        },
-        "openAt": {
-          "$ref": "#/$defs/DateTime",
-          "description": "When the channel's subject became public. Has no effect on playback"
         },
         "source": false,
         "channel": false,
@@ -323,14 +222,11 @@
         "publisher": false,
         "signatures": false,
         "created": false,
-        "satellites": false,
         "slug": false,
         "license": false,
         "display": false,
         "ref": false,
         "override": false,
-        "inlineManifest": false,
-        "renditions": false,
         "repro": false,
         "provenance": false,
         "items": false,
@@ -354,86 +250,6 @@
       "type": "number",
       "description": "Seconds, greater than zero",
       "exclusiveMinimum": 0
-    },
-    "DateTime": {
-      "type": "string",
-      "description": "Date and time with seconds. With Z or an offset it names one instant everywhere; without, it is read in the local time of the display. A date alone is refused",
-      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)?$",
-      "examples": ["2027-01-02T09:00:00-08:00", "2027-01-02T17:00:00Z", "2027-01-02T09:00:00"]
-    },
-    "DisplayAt": {
-      "$ref": "#/$defs/DateTime",
-      "description": "From when the entry is shown (spec §5)"
-    },
-    "Note": {
-      "type": "object",
-      "description": "A text card",
-      "required": ["text"],
-      "properties": {
-        "text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 500
-        },
-        "duration": {
-          "$ref": "#/$defs/Duration",
-          "description": "How long the card is shown, in seconds",
-          "default": 20
-        },
-        "title": {
-          "type": "string",
-          "description": "Heading shown above the text",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "author": {
-          "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
-          "description": "Who wrote the text"
-        }
-      }
-    },
-    "Rendition": {
-      "type": "object",
-      "description": "Another encoding or delivery of the work that source presents",
-      "required": ["uri", "mediaType"],
-      "properties": {
-        "uri": {
-          "type": "string",
-          "format": "uri"
-        },
-        "mediaType": {
-          "type": "string",
-          "description": "Media type of what uri serves, such as video/mp4",
-          "pattern": "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+( *;.*)?$"
-        }
-      }
-    },
-    "Satellite": {
-      "type": "object",
-      "description": "A channel published around this one, such as a burn record or a set of mementos",
-      "required": ["channel", "kind"],
-      "properties": {
-        "channel": {
-          "type": "string",
-          "description": "Absolute URI of the satellite: a 2.0 channel, a 1.x channel or a 1.x playlist",
-          "format": "uri"
-        },
-        "kind": {
-          "type": "string",
-          "description": "Open vocabulary, such as burn, mementos, catalog, launch-party"
-        },
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "note": {
-          "type": "string",
-          "description": "One paragraph of context shown with the section",
-          "minLength": 1,
-          "maxLength": 2000
-        }
-      }
     },
     "PayloadHash": {
       "type": "string",

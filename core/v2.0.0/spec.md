@@ -3,7 +3,7 @@
 *One signed document, the Channel: an ordered list of works, other channels, or both.*
 
 **Status:** Draft. Not released; anything here may still change. The current version of DP-1 is [v1.2.0](../v1.2.0/spec.md).
-**Schema:** [`schemas/channel.json`](schemas/channel.json)
+**Schemas:** [`schemas/channel_with_extensions.json`](schemas/channel_with_extensions.json), which checks a whole document, and [`schemas/channel.json`](schemas/channel.json), its core part
 **Examples:** [`examples/`](examples/README.md)
 
 **MUST**, **MUST NOT**, **SHOULD** and **MAY** are requirements. A **reader** is any software that reads a document: a player, a feed, a catalog, a site. A **player** is a reader that puts works on a screen.
@@ -13,6 +13,11 @@
 ## 1 · Scope and terms
 
 DP-1 1.x has two documents: a playlist, which holds works, and a channel, which holds the addresses of playlists. Version 2.0 has one. A channel holds works, child channels, or both, in order and with timing, to any depth.
+
+The specification has two parts, as 1.x does:
+
+- **Core**, §1 to §10: the channel document, the four kinds of entry, versions, playing nested channels, the publisher and signatures.
+- **Extensions**, §11: the [Playlist Extension](../../extensions/playlists/playlist.md) and the [Content Rating Extension](../../extensions/content-rating/content-rating.md), used as they are published for 1.x. §11 says where their fields go in a channel and what differs.
 
 | Term | Meaning |
 |:-----|:--------|
@@ -25,11 +30,12 @@ DP-1 1.x has two documents: a playlist, which holds works, and a channel, which 
 | **In place** | A child channel written inside its parent, in the same document. |
 | **Publisher** | The one party that owns a channel and may change it. |
 | **Curator** | A person or organization credited on a channel. |
-| **Pass** | One run through the entries on show, from the first to past the last. |
+| **On show** | An entry that plays now: an *eligible item* in the Playlist Extension (§5.3). |
+| **Pass** | One run through the entries on show, from the one it starts at to past the last. |
 
-The words *playlist* and *item* appear below only where the text is about a 1.x document.
+The words *playlist* and *item* appear below only where the text is about a 1.x document or quotes an extension written for 1.x.
 
-**Carried over from 1.2.0.** This document replaces the document format, the versioning rule and the playback rules. The parts of 1.2.0 listed here apply unchanged; where they say *playlist* read *channel*, and where they say *playlist item* read *work*.
+**Carried over from 1.2.0.** This document replaces the document format, the versioning rule and the playback rules. The parts of 1.2.0 listed here apply unchanged; where they say *playlist* read *channel*, and where they say *playlist item* read *work*. The extensions are in §11.
 
 | Subject | Defined in |
 |:--------|:-----------|
@@ -85,40 +91,13 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | `contents` | array | **REQUIRED** | The entries, in playing order. At least one (§3). |
 | `signatures` | array | **REQUIRED** | **MUST** include the publisher's. A feed signature is optional (§7). |
 | `slug` | string | OPTIONAL | Name used in the channel's address: lowercase letters, digits and single hyphens. |
-| `curators` | array of Entity | OPTIONAL | Credit only. |
 | `defaults` | object | OPTIONAL | `duration`, `display` and `license` for the works directly in this channel's `contents`. **MUST NOT** be applied to a child channel or to anything inside one. |
-| `summary` | string | OPTIONAL | Description, 1–2000 characters. |
-| `coverImage` | string (URI) | OPTIONAL | Cover image. |
-| `links` | array of Link | OPTIONAL | Articles, events and news about the channel, in the order to show them. Ref Manifest `Link`. |
-| `openAt` | string (date and time) | OPTIONAL | When the channel's subject became public, such as an exhibition's opening. Same format as `displayAt` (§5.4). For display and ordering only; it has no effect on playback. |
-| `note` | Note | OPTIONAL | Text card shown before the channel starts (§2.1). |
-| `satellites` | array of Satellite | OPTIONAL | Channels shown on this channel's page. Not part of playback (§2.2). |
 
-**Names that are refused.** `items`, `playlists`, `version`, `visibility`, `dynamicQuery` and `signature` belong to 1.x. A 2.0 document that carries one of them, at the top level or on a child channel in place, is invalid.
+A channel document **MAY** also carry extension fields, such as `curators` above. §11.1 lists them.
+
+**Names that are refused.** `items`, `playlists`, `version`, `visibility`, `dynamicQuery` and `signature` belong to 1.x documents. A 2.0 document that carries one of them, at the top level or on a child channel in place, is invalid.
 
 **Unknown members.** A reader **MUST** ignore any other member it does not know, and **MUST** keep it when it passes the document on: every member is part of what was signed.
-
-### 2.1 Note
-
-| Field | Type | Required | Meaning |
-|:------|:-----|:---------|:--------|
-| `text` | string | **REQUIRED** | 1–500 characters. |
-| `duration` | number | OPTIONAL | Seconds, greater than zero. 20 when omitted. |
-| `title` | string | OPTIONAL | Heading above the text, 1–200 characters. |
-| `author` | Entity | OPTIONAL | Who wrote the text. |
-
-When a note is shown is rule 13 in §5.3.
-
-### 2.2 Satellite
-
-A satellite is a channel published around this one, such as a burn record or a set of mementos. A site or an app shows it as a section of this channel's page. A player **MUST NOT** play it as part of this channel.
-
-| Field | Type | Required | Meaning |
-|:------|:-----|:---------|:--------|
-| `channel` | string (URI) | **REQUIRED** | Absolute address of the satellite: a 2.0 channel, a 1.x channel or a 1.x playlist. |
-| `kind` | string | **REQUIRED** | Open vocabulary, such as `burn`, `mementos`, `catalog`, `launch-party`. |
-| `title` | string | OPTIONAL | Heading of the section, 1–200 characters. |
-| `note` | string | OPTIONAL | One paragraph of context, 1–2000 characters. |
 
 ---
 
@@ -142,18 +121,18 @@ An entry has exactly one of `source`, `channel` and `contents`. An entry with tw
 | `channel` | refused | **REQUIRED** | **REQUIRED** | refused | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
 | `payloadHash` | refused | refused | **REQUIRED** | refused | Hash of the child's signed content (§3.3). |
 | `contents` | refused | refused | refused | **REQUIRED** | The child's own entries, at least one, each of any of the four kinds (§3.4). |
-| `displayAt` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | From when the entry is shown (§5.4). |
 | `duration` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | Seconds, greater than zero. Work: how long it is shown. Child channel: the most time it is given (§5.2). |
-| `note` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | Text card shown before the entry. |
 | `title` | OPTIONAL | refused | refused | **REQUIRED** | Work: as on a 1.x playlist item. In place: the child's display name, 1–200 characters. |
-| `curators`, `defaults`, `summary`, `coverImage`, `links`, `openAt` | – | – | – | OPTIONAL | As on a channel document (§2). They have no meaning on the other kinds. |
-| `slug`, `license`, `display`, `ref`, `override`, `inlineManifest`, `renditions`, `repro`, `provenance` | OPTIONAL | refused | refused | refused | As on a 1.x playlist item. |
+| `defaults` | – | – | – | OPTIONAL | As on a channel document (§2). It has no meaning on the other kinds. |
+| `slug`, `license`, `display`, `ref`, `override`, `repro`, `provenance` | OPTIONAL | refused | refused | refused | As on a 1.x playlist item. |
+
+An entry **MAY** also carry extension fields: `displayAt` and `note` on every kind, others on some (§11.1).
 
 A live or pinned child has its title, credits and description in its own document, so the entry does not carry them.
 
 ### 3.1 Work
 
-The optional fields of a work mean what they mean in 1.x: `inlineManifest` and `renditions` as in [Playlist Extension](../../extensions/playlists/playlist.md) §3.6 and §3.9, the others as in 1.2.0 §3.2. Values resolve in the same order, the last one set winning: `defaults` of the channel whose `contents` holds the work, `inlineManifest`, `ref`, the work's own fields.
+The optional fields of a work mean what they mean in 1.2.0 §3.2. Values resolve in the same order, the last one set winning: `defaults` of the channel whose `contents` holds the work, `ref`, the work's own fields. An `inlineManifest` comes just before `ref` (Playlist Extension §3.6).
 
 ### 3.2 Child channel by address
 
@@ -220,7 +199,7 @@ document → read the version → verify by that version's rules → play by tha
 | The document has | It is | Verify and play by |
 |:-----------------|:------|:-------------------|
 | `dpVersion` 2.x.y | a channel | this specification |
-| `dpVersion` 1.x.y | a 1.x playlist | the 1.x rules: [1.2.0](../v1.2.0/spec.md) and the [Playlist Extension](../../extensions/playlists/playlist.md) |
+| `dpVersion` 1.x.y | a 1.x playlist | the 1.x rules: [1.2.0](../v1.2.0/spec.md) and the extensions it uses |
 | no `dpVersion`, but `version` and `playlists` | a 1.x channel | the [Channel Extension](../../extensions/channels/channel.md) |
 | anything else | not supported | – |
 
@@ -238,11 +217,11 @@ document → read the version → verify by that version's rules → play by tha
 ```
 open a channel
   → read its version → verify it by that version      (a child in place: done with the document that holds it)
-  → find the entries on show
-  → walk them in order, from the first
+  → find the entries on show and the one to start at
+  → walk them in order, from there
         work           → show it until it ends
         child channel  → open it, run one pass, come back
-  → past the last entry:  the channel the viewer opened → start again from the first
+  → past the last entry:  the channel the viewer opened → go on from the first one on show
                           a child channel               → tell the parent the pass is done
 ```
 
@@ -261,53 +240,48 @@ For a work, `duration` includes the value inherited from `defaults` (§3.1). For
 
 ### 5.3 Rules
 
-Each channel has a **latest time**: the most recent `displayAt` among the entries directly in its own `contents` that has already passed. Times inside a child channel, in place or not, belong to that child. A channel may have no latest time.
+Which entries are on show, and at which one a channel starts, is `displayAt` scheduling: [Playlist Extension §3.5](../../extensions/playlists/playlist.md), applied to each `contents` on its own. In 2.0 it is not optional: **a player MUST implement it**. A player that ignored `displayAt` would show works before their time.
+
+The **current release** is the extension's: the entries of the most recent `displayAt` that has already passed. A channel may have none.
 
 | # | Situation | The player **MUST** |
 |:--|:----------|:--------------------|
-| 1 | Which entries are on show | take the entries whose `displayAt` is the latest time, together when several share it, plus every entry with no `displayAt`; keep them in the order of `contents`; play no other entry |
-| 2 | A channel is opened | start at the first entry on show |
-| 3 | A new `displayAt` arrives | switch at once to the first entry of that time, without waiting for the running entry or note to end |
+| 1 | Which entries are on show | take the current release and every entry with no `displayAt`, in the order of `contents` (§3.5.3 of the extension); play no other entry |
+| 2 | A channel is opened, or a child is entered | start at the first entry of the current release; when there is none, at the first entry on show (§3.5.4 of the extension) |
+| 3 | A new `displayAt` arrives | switch at once to the first entry of the new release (§3.5.4 of the extension), without waiting for the running entry or note to end |
 | 4 | Channels are open inside one another | watch the times of every open channel, parent and child. When two arrive at the same moment, the outermost channel's counts, and the switch closes the channels inside it |
 | 5 | A live child is entered | fetch the latest version, each time it is entered. When the fetch fails, use the last copy that verified, if it has one |
 | 6 | A pinned child is entered | compute its hash and skip the entry when it differs from `payloadHash`. A copy whose hash matches needs no new fetch |
 | 7 | A child is inside a pinned child | treat it by its own kind: live stays live. A child in place is part of the pinned document |
-| 8 | A child is entered again | run it from its start |
-| 9 | An entry cannot play | skip it and go on to the next. This covers a fetch that fails with no copy to use, a bad signature, a wrong hash, a version that is not supported, an invalid document, and a child with nothing on show |
+| 8 | A child is entered again | run it from its start (rule 2) |
+| 9 | An entry cannot play | skip it and go on to the next. This covers a fetch that fails with no copy to use, a bad signature, a wrong hash, a version that is not supported, an invalid document, a child with nothing on show, and a work the player hides (§11.3) |
 | 10 | A live or pinned child is a document already open above it, or any child is deeper than the player supports | skip it (§5.6) |
-| 11 | A whole pass had nothing that could play | in a child channel: have the parent skip the entry. In the channel the viewer opened: show an idle screen, and start again when a new time arrives |
+| 11 | A whole pass had nothing that could play | in a child channel: have the parent skip the entry. In the channel the viewer opened: go idle (§3.5.5 of the extension), and start again when a new time arrives |
 | 12 | The viewer presses Next | act as if the running work had just ended |
-| 13 | There is a `note` | show an entry's note before that entry, each time it is entered; show a channel's note once each time the channel is opened, not again when it repeats |
+| 13 | The player shows a `note` (§3.4 of the extension) | show an entry's note before that entry, each time it is entered; show a channel's note once each time the channel is opened, not again when it repeats |
 
+- **Rule 2.** An entry with no `displayAt` that stands before the current release is therefore not where a channel starts. In the channel the viewer opened it plays when the channel repeats. In a child it does not play while there is a current release, because the pass is over before it is reached.
 - **Rule 5.** Asking the host whether its copy changed counts as a fetch.
 - **Rule 11.** While idle, a player **SHOULD** also try again from time to time, since an entry may have been skipped for a network failure.
-- **Rule 13.** A note does not use up the `duration` of what it introduces: an entry's note is outside that entry's `duration`, and a channel's note is outside the `duration` of the entry that opened the channel. A child in place has one `note`, which is both. Notes inside a child's pass are part of that pass. A player **MAY** let the viewer dismiss a note early.
+- **Rule 13.** A note does not use up the `duration` of what it introduces: an entry's note is outside that entry's `duration`, and a channel's note is outside the `duration` of the entry that opened the channel. A child in place has one `note`, which is both. Notes inside a child's pass are part of that pass.
 
 How one entry gives way to the next on the screen is up to the player.
 
-### 5.4 `displayAt`
+### 5.4 Times in parent and child
 
-| Form | Example | Read as |
-|:-----|:--------|:--------|
-| With `Z` or an offset | `2027-01-02T09:00:00-08:00` | the same instant everywhere |
-| Without either | `2027-01-02T09:00:00` | local time of the display that shows the channel |
+The forms of `displayAt`, the clock it is read by, and what a time that names no real date does are in Playlist Extension §3.5.2 and §3.5.5. Nesting adds this:
 
-- Seconds are required. A date alone is invalid.
-- Times are compared as instants, never as text: two entries written with different offsets share a time when the instants are equal.
-- A local time that a clock change skips is read as the first valid instant after the gap. One that a clock change repeats is read as the earlier of the two.
-- An entry whose `displayAt` names no real date, such as 30 February, is not on show and sets no time.
-
-These are the 1.x rules of Playlist Extension §3.5.2.
+- A `displayAt` counts only in the `contents` that holds the entry. A time inside a child channel, in place or not, does not change what is on show in its parent, nor the other way round.
+- A time without an offset is read by the clock of the display, at every level.
 
 ### 5.5 When what is on show changes
 
-The entries on show change when a time arrives. They can also change when the player reads a newer version of an open document, when the display wakes from sleep, or when its clock or time zone is changed. The player **MUST** then find the entries on show again and take the first case that fits:
+When to look again, and which entry plays then, is Playlist Extension §3.5.4: a time arrives, the display wakes from sleep, its clock or time zone changes, or the list changes, here because the player reads a newer version of an open document. The player **MUST** follow its cursor rules, with these additions:
 
-1. The latest time is later than it was → a new time arrived: rule 3.
-2. The running entry, recognized by its `id` within the `contents` that holds it, is still on show → keep playing it. When its `source`, `channel` or `payloadHash` was changed, added or removed, start it again.
-3. Otherwise → go to the first entry on show.
-
-A child in place changes together with the document that holds it. The player starts with the document's own entries. When the running entry is a child in place and case 2 keeps it, the player goes on into that child and takes the first case that fits there, and so on down. New `contents` alone do not start a child in place again: a work that is still on show at every level plays on without a break.
+- An entry is the same entry when its `id` is the same within the `contents` that holds it. An entry always has an `id`, so the extension's other ways to tell are not used.
+- A running entry that is still on show is started again when its `source`, `channel` or `payloadHash` was changed, added or removed.
+- The player starts with the outermost open channel. When the entry running there is a child channel and keeps playing, the player goes on into that child and applies the same rules there, and so on down.
+- New `contents` alone do not start a child in place again, though it changes together with the document that holds it: a work that is still on show at every level plays on without a break.
 
 How often a player looks for a newer version of the channel the viewer opened is its own choice.
 
@@ -326,7 +300,7 @@ The channel in §2. Episode One holds works A and B; the pinned child, Episode T
 |:--------------|:----------|:------|
 | Opened January 1 | intro, repeating | 1, 2 |
 | January 2, 09:00 | switches at once to A → B, then repeats: intro → A → B | 3, 1 |
-| Opened January 3 | intro → A → B, repeating | 1, 2 |
+| Opened January 3 | A → B, then repeats: intro → A → B | 1, 2 |
 | February 6, 09:00, in the middle of B | stops B, switches at once to C, then repeats: intro → C | 4, 3, 1 |
 | The same, but Episode Two has the wrong hash | intro, repeating | 6, 9 |
 
@@ -348,7 +322,7 @@ Next, pressed in a child, ends the running work there. When that was the last on
 
 | Child | Starts | Pass is done |
 |:------|:-------|:-------------|
-| 1.x playlist | at the item 1.x starts at. With `displayAt` scheduling that is the first item of the current release (Playlist Extension §3.5.4) | past its last eligible item |
+| 1.x playlist | at the item 1.x starts at (Playlist Extension §3.5.4) | past its last eligible item |
 | 1.x channel | at its first playlist | after its last playlist; playlists run in order |
 
 A 1.x item with no duration never ends by itself, as in §5.2, so the advice there applies: set `duration` on the entry.
@@ -397,7 +371,7 @@ These are the bytes 1.x documents are signed over. 1.2.0 §7.1 mentions the line
 
 A reader **MUST** accept a 2.0 channel only when all of these hold:
 
-1. It is valid under [`schemas/channel.json`](schemas/channel.json), and no entry `id` repeats within one `contents`, at any depth.
+1. It is valid under [`schemas/channel_with_extensions.json`](schemas/channel_with_extensions.json), extension fields included, and no entry `id` repeats within one `contents`, at any depth.
 2. It has a signature whose `kid` equals `publisher.key`.
 3. That signature's `payload_hash` equals the hash computed from the document, and its `sig` verifies with the key `kid` names.
 
@@ -449,13 +423,13 @@ Every 1.x document stays valid, byte for byte, and nobody signs one again.
 | playlist item | work |
 | `items`, `playlists` | `contents` |
 | `version` on a channel | `dpVersion` |
-| `satellites[].playlist` | `satellites[].channel` |
+| fields of the Playlist Extension and the Content Rating Extension | the same fields, except `visibility` and `dynamicQuery` |
+| a player may ignore `displayAt` | a player schedules by `displayAt` |
 | a playlist belongs to its curator | a channel belongs to its publisher |
 | a channel names each playlist by address | a channel names a child by address or holds it in place |
 | item `id` optional | entry `id` required |
 | `slug` required on a channel | `slug` optional |
 | feed signature required on a channel | optional |
-| playback starts at the first item of the current release | playback starts at the first entry on show, an intro included |
 | `visibility`, `dynamicQuery`, `signature` | none |
 
 **1.x readers and 2.0 documents.** A 1.x reader does not choose rules by version, so a 2.0 document must be one it refuses rather than misplays. Both 1.x schemas require a list that 2.0 does not have, `items` or `playlists`, so a reader that validates refuses every 2.0 channel. A publisher who needs to reach players that have not adopted 2.0 keeps publishing 1.x for them.
@@ -468,9 +442,64 @@ Nothing implements 2.0 yet. What each part will need:
 
 | Part | Needs |
 |:-----|:------|
-| Libraries (`dp1-go`, `dp1-js`) | choose rules by version; the 2.0 schema; the publisher signature; `payloadHash`; entry `id`s unique within each `contents` |
+| Libraries (`dp1-go`, `dp1-js`) | choose rules by version; the two 2.0 schemas and the extension schemas they use; the publisher signature; `payloadHash`; entry `id`s unique within each `contents` |
 | Feed | `/api/v2/channels`; the replacement rule in §7.4; an address for a fixed version |
 | Catalog | store entries of four kinds; follow live children; take in children in place, which have no document of their own; read 1.x and 2.0 side by side |
 | Apps and sites | show channels inside channels; open a child from its parent |
-| Players, FF1 included | the rules in §5 and §6; accept the `publisher` role. 2.0 channels are published for a player only once it has these |
+| Players, FF1 included | the rules in §5 and §6, `displayAt` scheduling at every level included; for a player that hides works, the content label at every depth (§11.3); accept the `publisher` role. 2.0 channels are published for a player only once it has these |
 | This specification | how a capsule carries live and pinned children; an address for a fixed version on a feed |
+| Extensions | both are drafts, and a draft of the Playlist Extension can gain fields without a new version (its §8.1). 2.0 needs fixed versions of both before it is released, and their text and the registry need to name 2.0 |
+
+---
+
+## 11 · Extensions
+
+This part defines no field. It says which extension fields a 2.0 channel uses, where they go, and what differs from the extensions' own text.
+
+| Extension | Used for |
+|:----------|:---------|
+| [Playlist Extension](../../extensions/playlists/playlist.md) v0.2.0 | `note`, `displayAt`, `inlineManifest`, `renditions`, `curators`, `summary`, `coverImage`, `links`, `openAt`, `satellites` |
+| [Content Rating Extension](../../extensions/content-rating/content-rating.md) v0.1.0 | `contentRating`, `contentReasons` |
+
+- Both are written for 1.x. Where they say *playlist* read *channel*; where they say *playlist item* read *entry*, or *work* for a field only a work has. The core sections they cite are those of 1.2.0, and §7 above replaces 1.2.0 §7.1.
+- What they require of a reader, and how strongly, holds here too, except where §11.2 says otherwise.
+- The [Channel Extension](../../extensions/channels/channel.md) is for 1.x channels only. What it added is in the core now.
+
+### 11.1 Where each field goes
+
+At every depth, all of them optional:
+
+| Field | Channel document | Child in place | Live or pinned child | Work | Defined in |
+|:------|:-----------------|:---------------|:---------------------|:-----|:-----------|
+| `note` | yes | yes | yes | yes | Playlist Extension §3.4 |
+| `displayAt` | – | yes | yes | yes | Playlist Extension §3.5 |
+| `curators`, `summary`, `coverImage`, `links`, `openAt` | yes | yes | – | – | Playlist Extension §3.2, §3.3 |
+| `satellites` | yes | refused | – | – | Playlist Extension §3.8 |
+| `inlineManifest`, `renditions` | – | refused | refused | yes | Playlist Extension §3.6, §3.9 |
+| `contentRating`, `contentReasons` | – | refused | refused | yes | Content Rating Extension §3 |
+
+- **–** means the field has no meaning there, and a reader treats it as any member it does not know (§2).
+- `visibility` and `dynamicQuery` stay in the Playlist Extension for 1.x playlists. A 2.0 channel refuses them (§2).
+
+### 11.2 What differs
+
+| The extension says | In a 2.0 channel |
+|:-------------------|:-----------------|
+| A player that does not understand `displayAt` scheduling ignores `displayAt` (Playlist Extension §3.5.5) | Every player **MUST** schedule by `displayAt`, in each `contents` on its own (§5.3, §5.4) |
+| The same item is recognized by `id`, else `source`, else its place (§3.5.4) | By `id` within the `contents` that holds it (§5.5) |
+| An item whose `source` changed is reloaded (§3.5.4) | So is one whose `channel` or `payloadHash` changed (§5.5) |
+| With nothing eligible the player goes idle (§3.5.5) | In the channel the viewer opened. A child with nothing on show is skipped (§5.3, rules 9 and 11) |
+| `satellites[].playlist` is the address of a playlist, which stays a member of `channel.playlists[]` (§3.8) | The member keeps its name, and may also name a 2.0 channel or a 1.x channel. A satellite plays as part of this channel only when `contents` names it too |
+| A consumer that does not implement Content Rating accepts its fields unread (Content Rating Extension §4.4) | Its fields are part of the schema every document is checked against (§11.4), so a malformed label makes the document invalid for every reader |
+
+### 11.3 Content rating
+
+Which works a player hides, if any, is its own choice (Content Rating Extension §4.1).
+
+- A work it hides is skipped as an entry that cannot play (rule 9 in §5.3), and its `note` is not shown.
+- When nothing in the channel the viewer opened can play because its works are hidden, the player reports `contentBlocked` (Content Rating Extension §4.3).
+- A label belongs to one work. A child channel cannot carry one: the publisher labels the works inside it, and a child named by address is labeled in its own document.
+
+### 11.4 Validation
+
+[`schemas/channel_with_extensions.json`](schemas/channel_with_extensions.json) applies `channel.json` and the schemas of both extensions, unmodified, to the document and to every entry at every depth. `channel.json` alone checks the core part only; it does not make a document valid.
