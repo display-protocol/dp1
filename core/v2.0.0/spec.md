@@ -221,7 +221,7 @@ The hash and the signature are made in this order:
 3. Hash those bytes with SHA-256. `payload_hash` is the result written as text.
 4. Sign the 32 bytes of the hash, not the text in `payload_hash`. With `eip191` those 32 bytes are the message.
 
-These are the bytes 1.x documents are signed over. The line feed is what 1.2.0 §7.1 calls "LF line terminators".
+These are the bytes 1.x documents are signed over. 1.2.0 §7.1 mentions the line feed only as "LF line terminators"; it is spelled out here because a hash made without it matches no other implementation.
 
 ### 6.3 What makes a channel valid
 
