@@ -83,7 +83,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 
 | Field | Type | Required | Meaning |
 |:------|:-----|:---------|:--------|
-| `dpVersion` | string | **REQUIRED** | `2.x.y`. Selects the rules the document is verified and played by (§4). |
+| `dpVersion` | string | **REQUIRED** | Exactly `2.0.0`. Selects the rules the document is verified and played by (§4). |
 | `id` | string (UUID) | **REQUIRED** | Identity of the channel. **MUST** stay the same in every version of it. |
 | `title` | string | **REQUIRED** | Display name, 1–200 characters. |
 | `created` | string (RFC 3339) | **REQUIRED** | When the channel was created. |
@@ -196,15 +196,19 @@ The version of a document decides how it is verified and how it is played. A rea
 document → read the version → verify by that version's rules → play by that version's rules
 ```
 
+A reader **MUST** compare the version by its exact value with the versions it knows. These are the ones published so far, and 2.0.0:
+
 | The document has | It is | Verify and play by |
 |:-----------------|:------|:-------------------|
-| `dpVersion` 2.x.y | a channel | this specification |
-| `dpVersion` 1.x.y | a 1.x playlist | the 1.x rules: [1.2.0](../v1.2.0/spec.md) and the extensions it uses |
-| no `dpVersion`, but `version` and `playlists` | a 1.x channel | the [Channel Extension](../../extensions/channels/channel.md) |
-| anything else | not supported | – |
+| `dpVersion` `2.0.0` | a channel | this specification |
+| `dpVersion` `1.0.0`, `1.0.1`, `1.1.0` or `1.2.0` | a 1.x playlist | the 1.x rules: [1.2.0](../v1.2.0/spec.md) and the extensions it uses |
+| no `dpVersion`, but `playlists`, and `version` `1.0.0` or `1.1.0` | a 1.x channel | the [Channel Extension](../../extensions/channels/channel.md) |
+| any other version, or none | refused | – |
 
-- A reader **MUST** refuse a document it does not support, and **SHOULD** name the version it found. It **MUST NOT** try the rules of another version instead. This replaces 1.2.0 §12, under which a player only warns.
-- The major number alone selects the rules. A later 2.x adds and never breaks: a reader that knows 2.0 reads a 2.1 document by the 2.x rules it has and ignores members it does not know.
+- A reader **MUST** refuse any other document, and **SHOULD** name the version it found. It **MUST NOT** try the rules of another version instead. A child it refuses is skipped (rule 9 in §5.3). The playlists a 1.x channel names are documents too, and are checked the same way.
+- A reader **MUST NOT** accept a range, such as every version that starts with `2.` or with `1.`. Several versions may share the same rules, as the 1.x ones above do, but each is accepted by name.
+- A later version says in its own specification which rules its documents use. A reader accepts them once it has been updated to know that version. **So readers have to be updated before documents of a new version are published**; until then they refuse those documents, however small the change.
+- This is stricter than 1.2.0 §12, which it replaces for a 2.0 reader: there a player only warns, and only when the major number differs.
 - `dpVersion` and `version` are part of the signed content, so changing one breaks the signatures.
 - Rules that only 1.x has, such as `dynamicQuery` and the legacy signature, apply to 1.x documents only.
 
@@ -254,7 +258,7 @@ The **current release** is the extension's: the entries of the most recent `disp
 | 6 | A pinned child is entered | compute its hash and skip the entry when it differs from `payloadHash`. A copy whose hash matches needs no new fetch |
 | 7 | A child is inside a pinned child | treat it by its own kind: live stays live. A child in place is part of the pinned document |
 | 8 | A child is entered again | run it from its start (rule 2) |
-| 9 | An entry cannot play | skip it and go on to the next. This covers a fetch that fails with no copy to use, a bad signature, a wrong hash, a version that is not supported, an invalid document, a child with nothing on show, and a work the player hides (§11.3) |
+| 9 | An entry cannot play | skip it and go on to the next. This covers a fetch that fails with no copy to use, a bad signature, a wrong hash, a version the player does not know (§4), an invalid document, a child with nothing on show, and a work the player hides (§11.3) |
 | 10 | A live or pinned child is a document already open above it, or any child is deeper than the player supports | skip it (§5.6) |
 | 11 | A whole pass had nothing that could play | in a child channel: have the parent skip the entry. In the channel the viewer opened: go idle (§3.5.5 of the extension), and start again when a new time arrives |
 | 12 | The viewer presses Next | act as if the running work had just ended |
@@ -403,7 +407,7 @@ A new version of a channel is a new signed document with the same `id` and the s
 
 ## 9 · Compatibility with 1.x
 
-Every 1.x document stays valid, byte for byte, and nobody signs one again.
+Every document of a published 1.x version (§4) stays valid, byte for byte, and nobody signs one again.
 
 | For a 1.x document | In 2.0 |
 |:-------------------|:-------|
@@ -442,12 +446,13 @@ Nothing implements 2.0 yet. What each part will need:
 
 | Part | Needs |
 |:-----|:------|
-| Libraries (`dp1-go`, `dp1-js`) | choose rules by version; the two 2.0 schemas and the extension schemas they use; the publisher signature; `payloadHash`; entry `id`s unique within each `contents` |
+| Libraries (`dp1-go`, `dp1-js`) | choose rules by exact version (§4); the two 2.0 schemas and the extension schemas they use; the publisher signature; `payloadHash`; entry `id`s unique within each `contents` |
 | Feed | `/api/v2/channels`; the replacement rule in §7.4; an address for a fixed version |
 | Catalog | store entries of four kinds; follow live children; take in children in place, which have no document of their own; read 1.x and 2.0 side by side |
 | Apps and sites | show channels inside channels; open a child from its parent |
 | Players, FF1 included | the rules in §5 and §6, `displayAt` scheduling at every level, the 5-minute check of a live child and a limit on levels included; for a player that hides works, the content label at every depth (§11.3); accept the `publisher` role. 2.0 channels are published for a player only once it has these |
 | This specification | how a capsule carries live and pinned children; an address for a fixed version on a feed |
+| Every later version | its specification says which rules its documents use, and readers are updated before the first such document is published (§4) |
 | Extensions | both are drafts, and a draft of the Playlist Extension can gain fields without a new version (its §8.1). 2.0 needs fixed versions of both before it is released, and their text and the registry need to name 2.0 |
 
 ---

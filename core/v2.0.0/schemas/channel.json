@@ -8,9 +8,8 @@
   "properties": {
     "dpVersion": {
       "type": "string",
-      "description": "Version of the DP-1 specification the document follows. Selects the rules it is verified and played by (spec §4)",
-      "pattern": "^2\\.\\d+\\.\\d+$",
-      "examples": ["2.0.0"]
+      "description": "Version of the DP-1 specification the document follows, by its exact value. A later version has a schema of its own (spec §4)",
+      "const": "2.0.0"
     },
     "id": {
       "type": "string",
