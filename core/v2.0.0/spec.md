@@ -12,7 +12,7 @@
 
 ## 1 · Scope and terms
 
-DP-1 1.x has two documents: a playlist, which holds works, and a channel, which holds the addresses of playlists. Version 2.0 has one. A channel holds works, child channels, or both, in order and with timing, to any depth.
+DP-1 1.x has two documents: a playlist, which holds works, and a channel, which holds the addresses of playlists. Version 2.0 has one. A channel holds works, child channels, or both, in order and with timing. A document may nest to any depth; how many levels play is up to the player, at least 4 (§5.6).
 
 The specification has two parts, as 1.x does:
 
@@ -25,7 +25,7 @@ The specification has two parts, as 1.x does:
 | **Entry** | One member of that list: a work or a child channel. |
 | **Work** | An entry that names something to show, by `source`. |
 | **Child channel** | An entry that is itself a channel. The channel whose list holds the entry is its **parent**. |
-| **Live** | A child channel named by address that always follows the latest version at its address. |
+| **Live** | A child channel named by address that follows the latest version at its address (§5.3, rule 5). |
 | **Pinned** | A child channel named by address and fixed to one version by `payloadHash`. |
 | **In place** | A child channel written inside its parent, in the same document. |
 | **Publisher** | The one party that owns a channel and may change it. |
@@ -148,7 +148,7 @@ A publisher **SHOULD** name a child channel by its address, live or pinned, rath
 
 - The parent stays small, however much the child holds. A child in place adds everything it holds to the parent, and after any change, however small, the publisher signs the whole document again and every reader downloads all of it again.
 - The child is a document of its own. It is published and changed on its own, whoever publishes it, and any number of channels can name it.
-- A live child follows its address: when its publisher updates it, the parent does not change. A pinned child stays at one version (§3.3).
+- A live child follows its address: when its publisher updates it, the parent does not change, and a player picks the update up when it enters the child, unless it checked the child within the last 5 minutes (§5.3, rule 5). A pinned child stays at one version (§3.3).
 
 This is advice to publishers, not a condition a reader checks. There is no size limit, and a channel with children in place (§3.4) is as valid as any other.
 
@@ -250,7 +250,7 @@ The **current release** is the extension's: the entries of the most recent `disp
 | 2 | A channel is opened, or a child is entered | start at the first entry of the current release; when there is none, at the first entry on show (§3.5.4 of the extension) |
 | 3 | A new `displayAt` arrives | switch at once to the first entry of the new release (§3.5.4 of the extension), without waiting for the running entry or note to end |
 | 4 | Channels are open inside one another | watch the times of every open channel, parent and child. When two arrive at the same moment, the outermost channel's counts, and the switch closes the channels inside it |
-| 5 | A live child is entered | fetch the latest version, each time it is entered. When the fetch fails, use the last copy that verified, if it has one |
+| 5 | A live child is entered | before playing it, fetch the latest version or ask the host whether its copy changed, unless it confirmed within the last 5 minutes that its copy is the latest. When the fetch fails, use the last copy that verified, if it has one |
 | 6 | A pinned child is entered | compute its hash and skip the entry when it differs from `payloadHash`. A copy whose hash matches needs no new fetch |
 | 7 | A child is inside a pinned child | treat it by its own kind: live stays live. A child in place is part of the pinned document |
 | 8 | A child is entered again | run it from its start (rule 2) |
@@ -261,7 +261,7 @@ The **current release** is the extension's: the entries of the most recent `disp
 | 13 | The player shows a `note` (§3.4 of the extension) | show an entry's note before that entry, each time it is entered; show a channel's note once each time the channel is opened, not again when it repeats |
 
 - **Rule 2.** An entry with no `displayAt` that stands before the current release is therefore not where a channel starts. In the channel the viewer opened it plays when the channel repeats. In a child it does not play while there is a current release, because the pass is over before it is reached.
-- **Rule 5.** Asking the host whether its copy changed counts as a fetch.
+- **Rule 5.** The 5 minutes spare a player the network each time it moves from one entry to the next. They run from the last fetch or answer from the host, not from the last time the child played. A failed fetch confirms nothing.
 - **Rule 11.** While idle, a player **SHOULD** also try again from time to time, since an entry may have been skipped for a network failure.
 - **Rule 13.** A note does not use up the `duration` of what it introduces: an entry's note is outside that entry's `duration`, and a channel's note is outside the `duration` of the entry that opened the channel. A child in place has one `note`, which is both. Notes inside a child's pass are part of that pass.
 
@@ -288,8 +288,8 @@ How often a player looks for a newer version of the channel the viewer opened is
 ### 5.6 Levels and loops
 
 - The channel the viewer opened is level 1. A child is one level below its parent. A child in place is a level like any other. A 1.x channel is one level, its playlists included.
-- Every player **MUST** support at least 4 levels.
-- Two documents are the same channel when the `id` of the document is the same, whatever address they came from. A live or pinned child whose document is already open above it is a loop, however many children in place lie between them.
+- Every player **MUST** have an upper limit on levels, and the limit **MUST** be at least 4. A child deeper than the limit is skipped (rule 10), so a publisher can count on 4 levels and no more.
+- Two documents are the same channel when the `id` of the document is the same, whatever address they came from. A live or pinned child whose document is already open above it is a loop, however many children in place lie between them. A chain of channels that all have different `id`s is not a loop by this rule, however long it is; the limit on levels is what ends it.
 - A child in place cannot be a loop itself: its `id` is an entry id, and it is never compared with a document's. What it holds can be: a live child inside it that names the document it is written in.
 
 ### 5.7 Example
@@ -446,7 +446,7 @@ Nothing implements 2.0 yet. What each part will need:
 | Feed | `/api/v2/channels`; the replacement rule in §7.4; an address for a fixed version |
 | Catalog | store entries of four kinds; follow live children; take in children in place, which have no document of their own; read 1.x and 2.0 side by side |
 | Apps and sites | show channels inside channels; open a child from its parent |
-| Players, FF1 included | the rules in §5 and §6, `displayAt` scheduling at every level included; for a player that hides works, the content label at every depth (§11.3); accept the `publisher` role. 2.0 channels are published for a player only once it has these |
+| Players, FF1 included | the rules in §5 and §6, `displayAt` scheduling at every level, the 5-minute check of a live child and a limit on levels included; for a player that hides works, the content label at every depth (§11.3); accept the `publisher` role. 2.0 channels are published for a player only once it has these |
 | This specification | how a capsule carries live and pinned children; an address for a fixed version on a feed |
 | Extensions | both are drafts, and a draft of the Playlist Extension can gain fields without a new version (its §8.1). 2.0 needs fixed versions of both before it is released, and their text and the registry need to name 2.0 |
 

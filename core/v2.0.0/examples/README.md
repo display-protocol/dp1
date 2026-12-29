@@ -19,7 +19,7 @@ Which kind of child channel to use:
 
 | Kind | Use it when | Example |
 |:-----|:------------|:--------|
-| By address, live | the usual choice: the parent stays small and follows the child's updates | `child-channels-only.json`, `mixed.json` |
+| By address, live | the usual choice: the parent stays small and follows the child's updates (spec §5.3, rule 5) | `child-channels-only.json`, `mixed.json` |
 | By address, pinned | the parent must keep showing one exact version | `with-pin.json` |
 | In place | the child is small and has no document of its own | `child-in-place.json` |
 
