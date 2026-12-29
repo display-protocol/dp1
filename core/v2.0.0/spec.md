@@ -40,6 +40,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | Reproduction, provenance | 1.2.0 §5, §6. The producer rule on `chainId` applies to every 2.0 document |
 | Signature objects, algorithms, finding a key from `kid` | 1.2.0 §7.1, with the changes in §6 below. The legacy signature is not carried over |
 | License modes | 1.2.0 §7.2 |
+| Capsules | 1.2.0 §9, for a document that names no child by address |
 | Ref Manifest, Profile, and the Entity that names a person or organization | [ref-manifest.md](../v1.2.0/ref-manifest.md), [profile.md](../v1.2.0/profile.md) |
 
 ---
