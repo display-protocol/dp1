@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json",
   "title": "DP-1 Channel",
-  "description": "DRAFT. The core part of a channel document: a signed, ordered list of works, child channels, or both. The fields the extensions supply are not checked here; channel_with_extensions.json checks both parts, and a document is valid only under that one (spec §7.3, §10). Six names of 1.x documents are refused on a channel (items, playlists, version, visibility, dynamicQuery, signature).",
+  "description": "DRAFT. The core part of a channel document: a signed, ordered list of works, child channels, or both. The fields the extensions supply are not checked here; channel_with_extensions.json checks both parts, and a document is valid only under that one (spec §6.3, §9). Six names of 1.x documents are refused on a channel (items, playlists, version, visibility, dynamicQuery, signature).",
   "type": "object",
   "required": ["dpVersion", "id", "title", "created", "publisher", "contents", "signatures"],
   "properties": {
@@ -33,7 +33,7 @@
     },
     "publisher": {
       "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json#/$defs/Entity",
-      "description": "The one party that owns the channel and may change it. key is required: the publisher's signature is the one whose kid equals it (spec §7)",
+      "description": "The one party that owns the channel and may change it. key is required: the publisher's signature is the one whose kid equals it (spec §6)",
       "type": "object",
       "required": ["key"]
     },
@@ -45,7 +45,7 @@
     },
     "signatures": {
       "type": "array",
-      "description": "Must include the publisher's signature (spec §7), which this schema cannot check. A feed signature is optional",
+      "description": "Must include the publisher's signature (spec §6), which this schema cannot check. A feed signature is optional",
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/Signature"
@@ -142,7 +142,7 @@
       "$ref": "#/$defs/ChildChannel",
       "type": "object",
       "title": "Child channel, live",
-      "description": "Follows the latest version at the address (spec §5.3, rule 5)",
+      "description": "The latest version at the address",
       "properties": {
         "payloadHash": false
       }
@@ -151,7 +151,7 @@
       "$ref": "#/$defs/ChildChannel",
       "type": "object",
       "title": "Child channel, pinned",
-      "description": "Exactly the version whose signed content has this hash",
+      "description": "Only the document whose signed content has this hash",
       "required": ["payloadHash"],
       "properties": {
         "payloadHash": {
@@ -175,7 +175,7 @@
         },
         "duration": {
           "$ref": "#/$defs/Duration",
-          "description": "The most time the child is given, in seconds. Omitted, it runs one pass"
+          "description": "The most time the child is given, in seconds"
         },
         "source": false,
         "contents": false,
@@ -209,7 +209,7 @@
         },
         "duration": {
           "$ref": "#/$defs/Duration",
-          "description": "The most time the child is given, in seconds. Omitted, it runs one pass"
+          "description": "The most time the child is given, in seconds"
         },
         "defaults": {
           "$ref": "#/$defs/Defaults"
@@ -238,7 +238,7 @@
     },
     "EntryId": {
       "type": "string",
-      "description": "Identity of the entry within the contents that holds it (UUID). Kept when the channel is updated, so that a player recognizes the entry",
+      "description": "Identity of the entry within the contents that holds it (UUID). Kept when the channel is updated",
       "format": "uuid"
     },
     "Slug": {
@@ -252,7 +252,7 @@
     },
     "PayloadHash": {
       "type": "string",
-      "description": "SHA-256 of a document's signed content (spec §7.2)",
+      "description": "SHA-256 of a document's signed content (spec §6.2)",
       "pattern": "^sha256:[a-f0-9]{64}$"
     },
     "Signature": {

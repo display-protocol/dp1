@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel_with_extensions.json",
   "title": "DP-1 Channel with extensions (composed)",
-  "description": "DRAFT. Validates a whole 2.0 channel document: the core part (channel.json) and, unmodified, the schemas of the Playlist Extension v0.2.0 and the Content Rating Extension v0.1.0, on the document and on every entry at every depth (spec §10).",
+  "description": "DRAFT. Validates a whole 2.0 channel document: the core part (channel.json) and, unmodified, the schemas of the Playlist Extension v0.2.0 and the Content Rating Extension v0.1.0, on the document and on every entry at every depth (spec §9).",
   "type": "object",
   "allOf": [
     { "$ref": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json" },
@@ -44,7 +44,7 @@
     },
     "NotAWork": {
       "type": "object",
-      "description": "Extension fields only a work has. Refused on a child channel rather than ignored, so that a content label there never goes unnoticed",
+      "description": "Extension fields only a work has. Refused on a child channel",
       "properties": {
         "inlineManifest": false,
         "renditions": false,
