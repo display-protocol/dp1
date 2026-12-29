@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dp1.feralfile.com/schemas/v2.0.0/channel_with_extensions.json",
   "title": "DP-1 Channel with extensions (composed)",
-  "description": "DRAFT. Validates a whole 2.0 channel document: the core part (channel.json) and, unmodified, the schemas of the Playlist Extension v0.2.0 and the Content Rating Extension v0.1.0, on the document and on every entry at every depth (spec §8).",
+  "description": "DRAFT. Validates a whole 2.0 channel document: the core part (channel.json) and the schemas of the Playlist Extension v0.3.0, the version for 2.0, and the Content Rating Extension v0.1.0, the version 1.x uses, on the document and on every entry at every depth (spec §8).",
   "type": "object",
   "allOf": [
     { "$ref": "https://dp1.feralfile.com/schemas/v2.0.0/channel.json" },
-    { "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json" },
+    { "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.3.0/schema.json" },
     { "$ref": "#/$defs/Entries" }
   ],
   "$defs": {
@@ -27,7 +27,7 @@
       "description": "What the extensions add to one entry. Which kind of entry it is, channel.json checks",
       "allOf": [
         {
-          "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json#/$defs/PlaylistItemExtension"
+          "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.3.0/schema.json#/$defs/EntryExtension"
         },
         {
           "if": { "required": ["source"] },
@@ -56,7 +56,7 @@
       "type": "object",
       "description": "A child in place takes the extension fields of a channel document, except satellites: they are sections of a document's own page",
       "allOf": [
-        { "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.2.0/schema.json" },
+        { "$ref": "https://dp1.feralfile.com/extensions/playlists/v0.3.0/schema.json" },
         { "$ref": "#/$defs/Entries" }
       ],
       "properties": {

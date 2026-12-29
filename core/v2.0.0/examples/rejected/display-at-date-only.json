@@ -17,7 +17,7 @@
   "openAt": "2027-01-02T09:00:00-08:00",
   "satellites": [
     {
-      "playlist": "https://example.com/channels/season-one-mementos.json",
+      "channel": "https://example.com/channels/season-one-mementos.json",
       "kind": "mementos",
       "title": "Mementos"
     }
@@ -42,17 +42,17 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:4dca09c7b3d87fc15abcedd8cd47248a3c0ea77407c29fac16d8b721462b23d6",
+      "payload_hash": "sha256:8c1e9557e3f767f9b93ff2b3e403b5ff3a59b77bb5877be26216fb3869ad5864",
       "role": "publisher",
-      "sig": "UoNbJ1MghmcD9I7HTxJxonxgK41GkVqSYgPOAu5VOmnQzrPqD8Ka69dpcS8f6Yh2T-9I0YCtVJq0f1__3DdqDg"
+      "sig": "6s_U4sBTgUpBxilL4cB1Y53QRSZ6OqwZFxPeeOQo_3RXLu4o-Y3_ipbBECooVglfO78_oROYCv20_3gb9vW1Cw"
     },
     {
       "alg": "ed25519",
       "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:4dca09c7b3d87fc15abcedd8cd47248a3c0ea77407c29fac16d8b721462b23d6",
+      "payload_hash": "sha256:8c1e9557e3f767f9b93ff2b3e403b5ff3a59b77bb5877be26216fb3869ad5864",
       "role": "feed",
-      "sig": "kfmmfEsn4SRQObksmC5kQOAbd8T0bpA4Xnp9L2o3S6lE3ngwXcbjj6at3say6TRw1LT7gm3VYg2_WcMZE1TdBA"
+      "sig": "FtGdf3F_tno6sTMlH5EGPCOs7pUeYuNxh25B8WQW-iwCeMS6y9a6vn9F_nmbMNVTM28XFOEVIVlow5F8cXDRAA"
     }
   ]
 }

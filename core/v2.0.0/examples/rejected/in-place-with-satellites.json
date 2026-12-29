@@ -73,7 +73,7 @@
       ],
       "satellites": [
         {
-          "playlist": "https://example.com/channels/season-one-mementos.json",
+          "channel": "https://example.com/channels/season-one-mementos.json",
           "kind": "mementos"
         }
       ]
@@ -84,9 +84,9 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:7ca9d35b94645f6e3d2997936eb7b14d369e8f602c62bf3de9bd2a4eeabf76de",
+      "payload_hash": "sha256:3e88534055693259122b022639c012bc85a2071d44723011062c80f929e73af8",
       "role": "publisher",
-      "sig": "JozXEL2_lD2auU1o0DRNtjdqZT4tM-jkOxmuvPnnxRsgJTQUihHkRZuy5WquOPARs_cWfPFp4R2FTytNlFVYAg"
+      "sig": "Rfrn809ADUUCizJ0YahaVjkQagdWIy5C1ViI-rtChV5rFTI6dTabAsUO1oNiZuRfWKKXPKTdl9Zc-rMKspgIBw"
     }
   ]
 }

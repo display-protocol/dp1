@@ -61,7 +61,7 @@
   "$defs": {
     "Contents": {
       "type": "array",
-      "description": "The entries of a channel, in playing order. Each is a work or a child channel: named by address, which is preferred, or written in place. Entry ids are unique within this list, which this schema cannot check; another contents of the document may repeat one",
+      "description": "The entries of a channel, in the order they are displayed. Each is a work or a child channel: named by address, which is preferred, or written in place. Entry ids are unique within this list, which this schema cannot check; another contents of the document may repeat one",
       "minItems": 1,
       "items": {
         "oneOf": [

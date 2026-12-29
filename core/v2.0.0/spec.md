@@ -17,7 +17,7 @@ DP-1 1.x has two documents: a playlist, which holds works, and a channel, which 
 The specification has two parts, as 1.x does:
 
 - **Core**, §1 to §7: the channel document, the three kinds of entry, versions, order and timing, the publisher and signatures.
-- **Extensions**, §8: the [Playlist Extension](../../extensions/playlists/playlist.md) and the [Content Rating Extension](../../extensions/content-rating/content-rating.md), used as they are published for 1.x. §8 says where their fields go in a channel and what differs.
+- **Extensions**, §8: the [Playlist Extension](../../extensions/playlists/v0.3.0/playlist.md) in a version for 2.0, and the [Content Rating Extension](../../extensions/content-rating/content-rating.md) as it is for 1.x. §8 says where their fields go in a channel and what differs.
 
 | Term | Meaning |
 |:-----|:--------|
@@ -30,7 +30,7 @@ The specification has two parts, as 1.x does:
 | **Publisher** | The one party that owns a channel and may change it. |
 | **Curator** | A person or organization credited on a channel. |
 
-The words *playlist* and *item* appear below only where the text is about a 1.x document or quotes an extension written for 1.x.
+The words *playlist* and *item* appear below only where the text is about a 1.x document, or names or quotes an extension, whose words come from 1.x.
 
 **Carried over from 1.2.0.** The parts of 1.2.0 listed here apply unchanged; where they say *playlist* read *channel*, and where they say *playlist item* read *work*. Nothing else of 1.2.0 applies to a 2.0 document, except where the text below refers to it. The extensions are in §8.
 
@@ -90,7 +90,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | `title` | string | **REQUIRED** | Display name, 1–200 characters. |
 | `created` | string (RFC 3339) | **REQUIRED** | When the channel was created. |
 | `publisher` | Entity | **REQUIRED** | Exactly one. `key` is required on it (§6). |
-| `contents` | array | **REQUIRED** | The entries, in playing order. At least one (§3). |
+| `contents` | array | **REQUIRED** | The entries, in the order they are displayed. At least one (§3). |
 | `signatures` | array | **REQUIRED** | **MUST** include the publisher's. A feed signature is optional (§6). |
 | `slug` | string | OPTIONAL | A readable name for the channel: lowercase letters, digits and single hyphens. |
 | `defaults` | object | OPTIONAL | `duration`, `display` and `license` for the works directly in this channel's `contents`. **MUST NOT** be applied to a child channel or to anything inside one. |
@@ -107,7 +107,7 @@ A channel document **MAY** also carry extension fields, such as `curators` above
 
 Every entry is exactly one of three kinds. The fields it carries say which.
 
-| Kind | Recognized by | Which version plays |
+| Kind | Recognized by | Version displayed |
 |:-----|:--------------|:--------------------|
 | Work | `source` | – |
 | Child channel, by address | `channel` | the latest at the address |
@@ -159,7 +159,7 @@ A 2.0 document has `dpVersion` exactly `2.0.0`. Each document, a child named by 
 
 ## 5 · Order and timing
 
-- **Order.** `contents` is the playing order. A child channel stands at its place in that order: its own contents play once, then the parent goes on.
+- **Order.** `contents` is the order of display. A child channel stands at its place in that order: its own contents are displayed once, followed by the next entry of the parent.
 - **`duration`.** On a work, how long it is shown. On a child channel, the most time it is given.
 - **`displayAt`.** It has the meaning given in [Playlist Extension §3.5](../../extensions/playlists/playlist.md), and counts only in the `contents` that holds the entry. It is part of what a 2.0 document means: the allowance in §3.5.5 of the extension to ignore it does not apply.
 - **1.x children.** A child may be a 1.x playlist or a 1.x channel, which keeps its 1.x meaning. A 1.x document cannot hold a 2.0 channel.
@@ -233,6 +233,7 @@ A 1.x document is brought to 2.0 as a new channel, with a new `id` and its publi
 | `items`, `playlists` | `contents` |
 | `version` on a channel | `dpVersion` |
 | fields of the Playlist Extension and the Content Rating Extension | the same fields, except `visibility` and `dynamicQuery` |
+| `playlist` on a member of `satellites` | `channel` |
 | a playlist belongs to its curator | a channel belongs to its publisher |
 | a channel names each playlist by address | a channel names a child by address or holds it in place |
 | item `id` optional | entry `id` required |
@@ -250,10 +251,13 @@ This part defines no field. It says which extension fields a 2.0 channel uses, w
 
 | Extension | Used for |
 |:----------|:---------|
-| [Playlist Extension](../../extensions/playlists/playlist.md) v0.2.0 | `note`, `displayAt`, `inlineManifest`, `renditions`, `curators`, `summary`, `coverImage`, `links`, `openAt`, `satellites` |
+| [Playlist Extension](../../extensions/playlists/v0.3.0/playlist.md) v0.3.0 | `note`, `displayAt`, `inlineManifest`, `renditions`, `curators`, `summary`, `coverImage`, `links`, `openAt`, `satellites` |
 | [Content Rating Extension](../../extensions/content-rating/content-rating.md) v0.1.0 | `contentRating`, `contentReasons` |
 
-- Both are written for 1.x. Where they say *playlist* read *channel*; where they say *playlist item* read *entry*, or *work* for a field only a work has. The core sections they cite are those of 1.2.0, and §6 above replaces 1.2.0 §7.1.
+- Version 0.3.0 of the Playlist Extension is for 2.0 channels. It changes one field of v0.2.0: a member of `satellites` names its channel by `channel`, not `playlist`. It leaves out `visibility` and `dynamicQuery`, which a 2.0 channel refuses (§2). The other fields keep the text of [v0.2.0](../../extensions/playlists/playlist.md), which stays the version for 1.x documents.
+- The Content Rating Extension is the version 1.x uses, unmodified.
+- A section of the Playlist Extension cited in this document is one of v0.2.0, unless v0.3.0 is named.
+- The texts of Playlist Extension v0.2.0 and of the Content Rating Extension are written for 1.x. Where they say *playlist* read *channel*; where they say *playlist item* read *entry*, or *work* for a field only a work has. The core sections they cite are those of 1.2.0, and §6 above replaces 1.2.0 §7.1.
 - Each field keeps the meaning its extension gives it, except where §5 or §8.2 says otherwise.
 - The [Channel Extension](../../extensions/channels/channel.md) is for 1.x channels only. What it added is in the core now.
 
@@ -266,21 +270,19 @@ At every depth, all of them optional:
 | `note` | yes | yes | yes | yes | Playlist Extension §3.4 |
 | `displayAt` | – | yes | yes | yes | Playlist Extension §3.5 |
 | `curators`, `summary`, `coverImage`, `links`, `openAt` | yes | yes | – | – | Playlist Extension §3.2, §3.3 |
-| `satellites` | yes | refused | – | – | Playlist Extension §3.8 |
+| `satellites` | yes | refused | – | – | Playlist Extension v0.3.0 §2 |
 | `inlineManifest`, `renditions` | – | refused | refused | yes | Playlist Extension §3.6, §3.9 |
 | `contentRating`, `contentReasons` | – | refused | refused | yes | Content Rating Extension §3 |
 
 - **–** means the field has no meaning there. It is like any member that is not defined (§2).
-- `visibility` and `dynamicQuery` stay in the Playlist Extension for 1.x playlists. A 2.0 channel refuses them (§2).
 - A content label belongs to one work. The works inside a child channel are labeled one by one.
 
 ### 8.2 What differs
 
 | The extension says | In a 2.0 channel |
 |:-------------------|:-----------------|
-| `satellites[].playlist` is the address of a playlist, which stays a member of `channel.playlists[]` (Playlist Extension §3.8) | The member keeps its name, and may also name a 2.0 channel or a 1.x channel. A satellite is not an entry: only `contents` says what the channel holds |
 | A document may be accepted with its content rating fields unread (Content Rating Extension §4.4) | The shape of those fields is part of what makes a 2.0 document valid (§6.3), so a malformed label makes the document invalid |
 
 ### 8.3 Validation
 
-[`schemas/channel_with_extensions.json`](schemas/channel_with_extensions.json) applies `channel.json` and the schemas of both extensions, unmodified, to the document and to every entry at every depth. `channel.json` alone checks the core part only; it does not make a document valid.
+[`schemas/channel_with_extensions.json`](schemas/channel_with_extensions.json) applies `channel.json` and the schemas of both extensions to the document and to every entry at every depth. `channel.json` alone checks the core part only; it does not make a document valid.
