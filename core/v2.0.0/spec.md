@@ -16,7 +16,7 @@ DP-1 1.x has two documents: a playlist, which holds works, and a channel, which 
 
 The specification has two parts, as 1.x does:
 
-- **Core**, §1 to §8: the channel document, the four kinds of entry, versions, order and timing, the publisher and signatures.
+- **Core**, §1 to §8: the channel document, the three kinds of entry, versions, order and timing, the publisher and signatures.
 - **Extensions**, §9: the [Playlist Extension](../../extensions/playlists/playlist.md) and the [Content Rating Extension](../../extensions/content-rating/content-rating.md), used as they are published for 1.x. §9 says where their fields go in a channel and what differs.
 
 | Term | Meaning |
@@ -25,8 +25,7 @@ The specification has two parts, as 1.x does:
 | **Entry** | One member of that list: a work or a child channel. |
 | **Work** | An entry that names something to show, by `source`. |
 | **Child channel** | An entry that is itself a channel. The channel whose list holds the entry is its **parent**. |
-| **Live** | A child channel named by address: the latest version there. |
-| **Pinned** | A child channel named by address and fixed to one document by `payloadHash`. |
+| **By address** | A child channel named by its address: the latest version there. |
 | **In place** | A child channel written inside its parent, in the same document. |
 | **Publisher** | The one party that owns a channel and may change it. |
 | **Curator** | A person or organization credited on a channel. |
@@ -41,7 +40,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | Reproduction, provenance | 1.2.0 §5, §6. The producer rule on `chainId` applies to every 2.0 document |
 | Signature objects, algorithms, finding a key from `kid` | 1.2.0 §7.1, with the changes in §6 below. The legacy signature is not carried over |
 | License modes, transport | 1.2.0 §7.2, §8 |
-| Capsules | 1.2.0 §9, for a document that names no child by address. How a capsule carries live and pinned children is not defined in this draft |
+| Capsules | 1.2.0 §9, for a document that names no child by address. How a capsule carries a child by address is not defined in this draft |
 | Ref Manifest, Profile, and the Entity that names a person or organization | [ref-manifest.md](../v1.2.0/ref-manifest.md), [profile.md](../v1.2.0/profile.md) |
 
 ---
@@ -70,9 +69,15 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
-      "channel": "ipfs://bafkrei…",
-      "payloadHash": "sha256:…",
-      "displayAt": "2027-02-06T09:00:00-08:00"
+      "title": "Episode Two",
+      "displayAt": "2027-02-06T09:00:00-08:00",
+      "contents": [
+        {
+          "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e31",
+          "source": "https://cdn.example.com/episode-two/c.png",
+          "duration": 300
+        }
+      ]
     }
   ],
   "signatures": [ … ]
@@ -101,32 +106,30 @@ A channel document **MAY** also carry extension fields, such as `curators` above
 
 ## 3 · Works and child channels
 
-Every entry is exactly one of four kinds. The fields it carries say which.
+Every entry is exactly one of three kinds. The fields it carries say which.
 
 | Kind | Recognized by | Which version plays |
 |:-----|:--------------|:--------------------|
 | Work | `source` | – |
-| Child channel, live | `channel`, no `payloadHash` | the latest at the address |
-| Child channel, pinned | `channel` and `payloadHash` | only the one whose hash is `payloadHash` |
+| Child channel, by address | `channel` | the latest at the address |
 | Child channel, in place | `contents` | the one written in the document |
 
 An entry has exactly one of `source`, `channel` and `contents`. An entry with two of them, or with none, is invalid.
 
-| Field | Work | Live | Pinned | In place | Meaning |
-|:------|:-----|:-----|:-------|:---------|:--------|
-| `id` | **REQUIRED** | **REQUIRED** | **REQUIRED** | **REQUIRED** | UUID, unique within the `contents` that holds the entry. The same `id` **MAY** appear in another `contents` of the document, such as one work in two children in place; those are separate entries. A publisher **MUST** keep it when updating the channel. |
-| `source` | **REQUIRED** | refused | refused | refused | URI of the work. |
-| `channel` | refused | **REQUIRED** | **REQUIRED** | refused | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
-| `payloadHash` | refused | refused | **REQUIRED** | refused | Hash of the child's signed content (§3.3). |
-| `contents` | refused | refused | refused | **REQUIRED** | The child's own entries, at least one, each of any of the four kinds (§3.4). |
-| `duration` | OPTIONAL | OPTIONAL | OPTIONAL | OPTIONAL | Seconds, greater than zero (§5). |
-| `title` | OPTIONAL | refused | refused | **REQUIRED** | Work: as on a 1.x playlist item. In place: the child's display name, 1–200 characters. |
-| `defaults` | – | – | – | OPTIONAL | As on a channel document (§2). It has no meaning on the other kinds. |
-| `slug`, `license`, `display`, `ref`, `override`, `repro`, `provenance` | OPTIONAL | refused | refused | refused | As on a 1.x playlist item. |
+| Field | Work | By address | In place | Meaning |
+|:------|:-----|:-----------|:---------|:--------|
+| `id` | **REQUIRED** | **REQUIRED** | **REQUIRED** | UUID, unique within the `contents` that holds the entry. The same `id` **MAY** appear in another `contents` of the document, such as one work in two children in place; those are separate entries. A publisher **MUST** keep it when updating the channel. |
+| `source` | **REQUIRED** | refused | refused | URI of the work. |
+| `channel` | refused | **REQUIRED** | refused | Absolute URI of the child: a 2.0 channel, a 1.x channel or a 1.x playlist. |
+| `contents` | refused | refused | **REQUIRED** | The child's own entries, at least one, each of any of the three kinds (§3.3). |
+| `duration` | OPTIONAL | OPTIONAL | OPTIONAL | Seconds, greater than zero (§5). |
+| `title` | OPTIONAL | refused | **REQUIRED** | Work: as on a 1.x playlist item. In place: the child's display name, 1–200 characters. |
+| `defaults` | – | – | OPTIONAL | As on a channel document (§2). It has no meaning on the other kinds. |
+| `slug`, `license`, `display`, `ref`, `override`, `repro`, `provenance` | OPTIONAL | refused | refused | As on a 1.x playlist item. |
 
 An entry **MAY** also carry extension fields: `displayAt` and `note` on every kind, others on some (§9.1).
 
-A live or pinned child has its title, credits and description in its own document, so the entry does not carry them.
+A child by address has its title, credits and description in its own document, so the entry does not carry them.
 
 ### 3.1 Work
 
@@ -134,39 +137,18 @@ The optional fields of a work mean what they mean in 1.2.0 §3.2. Values resolve
 
 ### 3.2 Child channel by address
 
-A publisher **SHOULD** name a child channel by its address, live or pinned, rather than write it in place: the parent stays small, and the child is a document of its own that any channel can name. A channel with children in place (§3.4) is as valid as any other.
+A publisher **SHOULD** name a child channel by its address rather than write it in place: the parent stays small, and the child is a document of its own that any channel can name. A channel with children in place (§3.3) is as valid as any other.
 
-### 3.3 Pinned child channel
+### 3.3 Child channel in place
 
-A pinned child is the document whose hash is `payloadHash`, and no other. The hash is computed by the rules of the child's own version: §6.2 for a 2.0 channel, 1.2.0 §7.1 for a 1.x document. It is the value the child's own signatures carry as `payload_hash`. It does not cover those signatures, so one added later does not change it.
+A channel can also be written inside its parent, as Episode Two is in §2. This is for a small child that has no document of its own, such as a few works under one title: the publisher does not have to publish it somewhere first.
 
-- A pin fixes one document. A child in place is part of that document and is fixed with it; a live child inside it stays live.
-- The address **SHOULD** always serve that document: a content address such as `ipfs://`, or an address where the host keeps old versions.
-
-### 3.4 Child channel in place
-
-A channel can also be written inside its parent. This is for a small child that has no document of its own, such as a few works under one title: the publisher does not have to publish it somewhere first.
-
-```json
-{
-  "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-  "title": "Episode One",
-  "displayAt": "2027-01-02T09:00:00-08:00",
-  "contents": [
-    {
-      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e21",
-      "source": "https://cdn.example.com/episode-one/a/index.html",
-      "duration": 300
-    }
-  ]
-}
-```
+It is also how a publisher holds a specific snapshot of a channel: what is written in place changes only when the parent is signed again. A child by address inside it still follows its address.
 
 - It is part of the document that holds it. It belongs to that document's publisher, is covered by that document's signatures, and follows that document's version.
 - `dpVersion`, `publisher`, `signatures`, `created` and `satellites` belong to a channel document and are refused on it. Its `curators` are a credit, as anywhere.
 - It has no address, so no other document can name it. To be used in more than one place, or to be published by somebody else, a channel needs a document of its own.
-- To change it, the publisher changes and signs the document that holds it.
-- It may hold any of the four kinds of entry, another child in place included. An invalid entry anywhere inside it makes the whole document invalid.
+- It may hold any of the three kinds of entry, another child in place included. An invalid entry anywhere inside it makes the whole document invalid.
 
 ---
 
@@ -233,7 +215,7 @@ A 2.0 channel is valid only when all of these hold:
 
 Only the publisher's signature decides validity. Another signature that is missing or does not verify does not make the channel invalid.
 
-The signatures do not cover a live or pinned child, which is a document of its own with its own signatures. They do cover a child in place, which has none.
+The signatures do not cover a child by address, which is a document of its own with its own signatures. They do cover a child in place, which has none.
 
 ### 6.4 Changing a channel
 
@@ -246,14 +228,13 @@ A new version of a channel is a new document with the same `id` and the same `pu
 | Request | Returns |
 |:--------|:--------|
 | `GET /api/v2/channels` | a page of the feed's 2.0 channels |
-| `GET /api/v2/channels/{id}` | the channel document, whole and as signed |
+| `GET /api/v2/channels/{id}` | the latest version of the channel document, whole and as signed |
 | `GET /api/v2/channels/{slug}` | the same, for a channel that has a `slug` on this feed |
 
 - The list takes `publisher`, `curator`, `limit` and `offset`, and answers `total`, `limit`, `offset` and `channels`, as the 1.x list does (Channel Extension §6.1). Each member of `channels` has `id`, `title`, `publisher` and `created`, and `slug`, `curators` and `coverImage` when the channel has them.
 - `/api/v2` serves 2.0 documents only. `/api/v1/*` is unchanged and keeps serving 1.x documents at the addresses they have today.
 - A child in place has no address and is not listed on its own. It is served inside the document that holds it.
 - A channel does not need a feed. It may live on IPFS or in a file, which is why a feed signature is optional.
-- `/api/v2/channels/{id}` serves the latest version, as a live child needs. A pinned child needs an address that keeps serving one document (§3.3). How a feed offers one is not defined in this draft.
 
 ---
 
@@ -298,8 +279,8 @@ This part defines no field. It says which extension fields a 2.0 channel uses, w
 
 At every depth, all of them optional:
 
-| Field | Channel document | Child in place | Live or pinned child | Work | Defined in |
-|:------|:-----------------|:---------------|:---------------------|:-----|:-----------|
+| Field | Channel document | Child in place | Child by address | Work | Defined in |
+|:------|:-----------------|:---------------|:-----------------|:-----|:-----------|
 | `note` | yes | yes | yes | yes | Playlist Extension §3.4 |
 | `displayAt` | – | yes | yes | yes | Playlist Extension §3.5 |
 | `curators`, `summary`, `coverImage`, `links`, `openAt` | yes | yes | – | – | Playlist Extension §3.2, §3.3 |

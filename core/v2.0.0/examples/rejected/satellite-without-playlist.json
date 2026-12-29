@@ -25,11 +25,13 @@
   "contents": [
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
-      "channel": "https://feed.example.com/api/v2/channels/episode-one"
+      "channel": "https://feed.example.com/api/v2/channels/episode-one",
+      "displayAt": "2027-01-02T09:00:00-08:00"
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
       "channel": "https://feed.example.com/api/v2/channels/episode-two",
+      "displayAt": "2027-02-06T09:00:00-08:00",
       "note": {
         "text": "Next: Episode Two."
       }
@@ -40,17 +42,17 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:fd9a96c7b6ac91452277ffa2b8090a86b48a1d74c4efcdfa25d493dab56e9f2a",
+      "payload_hash": "sha256:fbbbe2219c9b1278bc75ad0e8e29104bc3c5df0b0bb77112da4220fbcff0dc7f",
       "role": "publisher",
-      "sig": "wCUiBn2qM8qbSca6LYkt0Qu9k2gjFuU3Aptu0yikjciOn-y1EAp7Q21VrtEiuVLUzEjEnACGVteWLUHP4BF-Bg"
+      "sig": "1ZrJx_SDhRRz4pRGirmIFety0GoM2T_glyPHhU1nl91V2SsMHOjU6MB2cl5bc9GmFihKW8uzmKTgmwshCNfjAw"
     },
     {
       "alg": "ed25519",
       "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:fd9a96c7b6ac91452277ffa2b8090a86b48a1d74c4efcdfa25d493dab56e9f2a",
+      "payload_hash": "sha256:fbbbe2219c9b1278bc75ad0e8e29104bc3c5df0b0bb77112da4220fbcff0dc7f",
       "role": "feed",
-      "sig": "2CGZDYz2NpvlwN7--JCwyDBFPasdMOFalM-sLShGqwYID4qSUuArdEvGSDvh4XMYprHseW1M_fd5sXAqiZUFBQ"
+      "sig": "_iw5gI8e4-PET-FS2wjFxOxuHoqax5ACYBnXpnOaaAqMCNf6jihxGKnZmVGsVzFBAmJVNi9VTQwOSkPx098pBg"
     }
   ]
 }

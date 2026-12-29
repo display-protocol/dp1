@@ -61,13 +61,12 @@
   "$defs": {
     "Contents": {
       "type": "array",
-      "description": "The entries of a channel, in playing order. Each is a work or a child channel: named by address (live or pinned), which is preferred, or written in place. Entry ids are unique within this list, which this schema cannot check; another contents of the document may repeat one",
+      "description": "The entries of a channel, in playing order. Each is a work or a child channel: named by address, which is preferred, or written in place. Entry ids are unique within this list, which this schema cannot check; another contents of the document may repeat one",
       "minItems": 1,
       "items": {
         "oneOf": [
           { "$ref": "#/$defs/Work" },
-          { "$ref": "#/$defs/LiveChildChannel" },
-          { "$ref": "#/$defs/PinnedChildChannel" },
+          { "$ref": "#/$defs/ChildChannelByAddress" },
           { "$ref": "#/$defs/ChildChannelInPlace" }
         ]
       }
@@ -134,35 +133,13 @@
           "$ref": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json#/$defs/ProvenanceBlock"
         },
         "channel": false,
-        "payloadHash": false,
         "contents": false
       }
     },
-    "LiveChildChannel": {
-      "$ref": "#/$defs/ChildChannel",
+    "ChildChannelByAddress": {
       "type": "object",
-      "title": "Child channel, live",
-      "description": "The latest version at the address",
-      "properties": {
-        "payloadHash": false
-      }
-    },
-    "PinnedChildChannel": {
-      "$ref": "#/$defs/ChildChannel",
-      "type": "object",
-      "title": "Child channel, pinned",
-      "description": "Only the document whose signed content has this hash",
-      "required": ["payloadHash"],
-      "properties": {
-        "payloadHash": {
-          "$ref": "#/$defs/PayloadHash",
-          "description": "Hash of the child's signed content: the payload_hash its own signatures carry"
-        }
-      }
-    },
-    "ChildChannel": {
-      "type": "object",
-      "description": "What live and pinned child channels share. The fields that describe a work are refused: a child named by address describes itself in its own document",
+      "title": "Child channel, by address",
+      "description": "The latest version at the address. The fields that describe a work are refused: a child named by address describes itself in its own document",
       "required": ["id", "channel"],
       "properties": {
         "id": {
@@ -192,7 +169,7 @@
     "ChildChannelInPlace": {
       "type": "object",
       "title": "Child channel, in place",
-      "description": "A channel written inside its parent, for a small child that has no document of its own; otherwise a publisher should name the child by address (spec §3.2). It has no address, belongs to the parent's publisher, and is covered by the signatures of the document that holds it. Refused here: what only a document of its own has, and the names a channel refuses at the top level",
+      "description": "A channel written inside its parent, for a small child that has no document of its own or to hold a specific snapshot of a channel; otherwise a publisher should name the child by address (spec §3.2). It has no address, belongs to the parent's publisher, and is covered by the signatures of the document that holds it. Refused here: what only a document of its own has, and the names a channel refuses at the top level",
       "required": ["id", "title", "contents"],
       "properties": {
         "id": {
@@ -216,7 +193,6 @@
         },
         "source": false,
         "channel": false,
-        "payloadHash": false,
         "dpVersion": false,
         "publisher": false,
         "signatures": false,
@@ -250,11 +226,6 @@
       "description": "Seconds, greater than zero",
       "exclusiveMinimum": 0
     },
-    "PayloadHash": {
-      "type": "string",
-      "description": "SHA-256 of a document's signed content (spec §6.2)",
-      "pattern": "^sha256:[a-f0-9]{64}$"
-    },
     "Signature": {
       "type": "object",
       "required": ["alg", "kid", "ts", "payload_hash", "role", "sig"],
@@ -275,7 +246,9 @@
           "format": "date-time"
         },
         "payload_hash": {
-          "$ref": "#/$defs/PayloadHash"
+          "type": "string",
+          "description": "SHA-256 of the document's signed content (spec §6.2)",
+          "pattern": "^sha256:[a-f0-9]{64}$"
         },
         "role": {
           "type": "string",

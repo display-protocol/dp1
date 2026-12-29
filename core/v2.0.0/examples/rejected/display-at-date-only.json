@@ -1,8 +1,8 @@
 {
   "dpVersion": "2.0.0",
-  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a01",
-  "slug": "season-one",
-  "title": "Season One",
+  "id": "0c9d2c5e-7a41-4f0b-9d55-3f6f0f5b8a05",
+  "slug": "all-episodes",
+  "title": "All Episodes",
   "created": "2026-12-28T00:00:00Z",
   "publisher": {
     "name": "Example Institution",
@@ -14,17 +14,15 @@
       }
     ]
   },
-  "curators": [
+  "openAt": "2027-01-02T09:00:00-08:00",
+  "satellites": [
     {
-      "name": "Alice Example"
+      "playlist": "https://feed.example.com/api/v2/channels/season-one-mementos",
+      "kind": "mementos",
+      "title": "Mementos"
     }
   ],
   "contents": [
-    {
-      "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e01",
-      "source": "https://cdn.example.com/season-one/intro.html",
-      "duration": 60
-    },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e02",
       "channel": "https://feed.example.com/api/v2/channels/episode-one",
@@ -32,9 +30,11 @@
     },
     {
       "id": "5a0e6f0c-0d5c-4b57-8a52-6b1f3b0c9e03",
-      "channel": "ipfs://bafkreidft2fpd4d7seykjl22earqkvaoivkjyhhridxowffjsufv6fghzq",
-      "payloadHash": "sha256:4830e03c9846ec2eed9ec95b145f8f8acc4caf5fedc54b187c18c7f1ec78acdc",
-      "displayAt": "2027-02-06T09:00:00-08:00"
+      "channel": "https://feed.example.com/api/v2/channels/episode-two",
+      "displayAt": "2027-02-06T09:00:00-08:00",
+      "note": {
+        "text": "Next: Episode Two."
+      }
     }
   ],
   "signatures": [
@@ -42,17 +42,17 @@
       "alg": "ed25519",
       "kid": "did:key:z6MktWMhHSw4SQoFdBz8bWoBg8sLgne5AAegZpdAzp2dVdEy",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:d20a98464d8f7d9733614a9ba8f718184e86950ffd7fb50577afd217e2c43017",
+      "payload_hash": "sha256:3c2f6e8c23b874a8c2cbc8c9a19c7a6bdba2caf1860677678ba5747b41ea9d84",
       "role": "publisher",
-      "sig": "TYxh79qj3fHNzbrgOLAARAVrNiT0ANNKvLbu5K1u8IdJOQ2-sGgfC6mixwHhAEl25WoobiPwqZxY-A13exAIBg"
+      "sig": "Vrbs6R6DwQ0L8-C5n5Wy7owriNeh6s4YWDIfvHjJ75dkQRw5k2yudqb8JTNKGPjvcjcGB4KU_6wx6q7mwtf7CQ"
     },
     {
       "alg": "ed25519",
       "kid": "did:key:z6MksUVuPetQcH1PBWEUXmKg7qUV7wYR9P8SVtLoQiwqSoKF",
       "ts": "2026-12-28T00:05:00Z",
-      "payload_hash": "sha256:d20a98464d8f7d9733614a9ba8f718184e86950ffd7fb50577afd217e2c43017",
+      "payload_hash": "sha256:3c2f6e8c23b874a8c2cbc8c9a19c7a6bdba2caf1860677678ba5747b41ea9d84",
       "role": "feed",
-      "sig": "YdkLf2OzM79i6evUyAqMmE-VQfVc6j2j8j7HGrvtUbMOFWbFZNkX6BAzYi-OfmYsarl_BRqHSUNzg8ztdQ6rBQ"
+      "sig": "BEp0UanVSBHne8lX7GX6Vd6AOuwwkg0nIE52OI8VQvwg3lj8gGd7mxgO-xkyRQSE6JXOcOCDqPMsvVGu_j0hBQ"
     }
   ]
 }
