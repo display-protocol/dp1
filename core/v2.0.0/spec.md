@@ -16,8 +16,8 @@ DP-1 1.x has two documents: a playlist, which holds works, and a channel, which 
 
 The specification has two parts, as 1.x does:
 
-- **Core**, §1 to §10: the channel document, the four kinds of entry, versions, playing nested channels, the publisher and signatures.
-- **Extensions**, §11: the [Playlist Extension](../../extensions/playlists/playlist.md) and the [Content Rating Extension](../../extensions/content-rating/content-rating.md), used as they are published for 1.x. §11 says where their fields go in a channel and what differs.
+- **Core**, §1 to §9: the channel document, the four kinds of entry, versions, playing nested channels, the publisher and signatures.
+- **Extensions**, §10: the [Playlist Extension](../../extensions/playlists/playlist.md) and the [Content Rating Extension](../../extensions/content-rating/content-rating.md), used as they are published for 1.x. §10 says where their fields go in a channel and what differs.
 
 | Term | Meaning |
 |:-----|:--------|
@@ -35,7 +35,7 @@ The specification has two parts, as 1.x does:
 
 The words *playlist* and *item* appear below only where the text is about a 1.x document or quotes an extension written for 1.x.
 
-**Carried over from 1.2.0.** This document replaces the document format, the versioning rule and the playback rules. The parts of 1.2.0 listed here apply unchanged; where they say *playlist* read *channel*, and where they say *playlist item* read *work*. The extensions are in §11.
+**Carried over from 1.2.0.** This document replaces the document format, the versioning rule and the playback rules. The parts of 1.2.0 listed here apply unchanged; where they say *playlist* read *channel*, and where they say *playlist item* read *work*. The extensions are in §10.
 
 | Subject | Defined in |
 |:--------|:-----------|
@@ -83,7 +83,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 
 | Field | Type | Required | Meaning |
 |:------|:-----|:---------|:--------|
-| `dpVersion` | string | **REQUIRED** | Exactly `2.0.0`. Selects the rules the document is verified and played by (§4). |
+| `dpVersion` | string | **REQUIRED** | Exactly `2.0.0` (§4). |
 | `id` | string (UUID) | **REQUIRED** | Identity of the channel. **MUST** stay the same in every version of it. |
 | `title` | string | **REQUIRED** | Display name, 1–200 characters. |
 | `created` | string (RFC 3339) | **REQUIRED** | When the channel was created. |
@@ -93,7 +93,7 @@ The words *playlist* and *item* appear below only where the text is about a 1.x 
 | `slug` | string | OPTIONAL | Name used in the channel's address: lowercase letters, digits and single hyphens. |
 | `defaults` | object | OPTIONAL | `duration`, `display` and `license` for the works directly in this channel's `contents`. **MUST NOT** be applied to a child channel or to anything inside one. |
 
-A channel document **MAY** also carry extension fields, such as `curators` above. §11.1 lists them.
+A channel document **MAY** also carry extension fields, such as `curators` above. §10.1 lists them.
 
 **Names that are refused.** `items`, `playlists`, `version`, `visibility`, `dynamicQuery` and `signature` belong to 1.x documents. A 2.0 document that carries one of them, at the top level or on a child channel in place, is invalid.
 
@@ -126,7 +126,7 @@ An entry has exactly one of `source`, `channel` and `contents`. An entry with tw
 | `defaults` | – | – | – | OPTIONAL | As on a channel document (§2). It has no meaning on the other kinds. |
 | `slug`, `license`, `display`, `ref`, `override`, `repro`, `provenance` | OPTIONAL | refused | refused | refused | As on a 1.x playlist item. |
 
-An entry **MAY** also carry extension fields: `displayAt` and `note` on every kind, others on some (§11.1).
+An entry **MAY** also carry extension fields: `displayAt` and `note` on every kind, others on some (§10.1).
 
 A live or pinned child has its title, credits and description in its own document, so the entry does not carry them.
 
@@ -190,27 +190,9 @@ A channel can also be written inside its parent. This is for a small child that 
 
 ## 4 · Version
 
-The version of a document decides how it is verified and how it is played. A reader **MUST** read the version before anything else:
-
-```
-document → read the version → verify by that version's rules → play by that version's rules
-```
-
-A reader **MUST** compare the version by its exact value with the versions it knows. These are the ones published so far, and 2.0.0:
-
-| The document has | It is | Verify and play by |
-|:-----------------|:------|:-------------------|
-| `dpVersion` `2.0.0` | a channel | this specification |
-| `dpVersion` `1.0.0`, `1.0.1`, `1.1.0` or `1.2.0` | a 1.x playlist | the 1.x rules: [1.2.0](../v1.2.0/spec.md) and the extensions it uses |
-| no `dpVersion`, but `playlists`, and `version` `1.0.0` or `1.1.0` | a 1.x channel | the [Channel Extension](../../extensions/channels/channel.md) |
-| any other version, or none | refused | – |
-
-- A reader **MUST** refuse any other document, and **SHOULD** name the version it found. It **MUST NOT** try the rules of another version instead. A child it refuses is skipped (rule 9 in §5.3). The playlists a 1.x channel names are documents too, and are checked the same way.
-- A reader **MUST NOT** accept a range, such as every version that starts with `2.` or with `1.`. Several versions may share the same rules, as the 1.x ones above do, but each is accepted by name.
-- A later version says in its own specification which rules its documents use. A reader accepts them once it has been updated to know that version. **So readers have to be updated before documents of a new version are published**; until then they refuse those documents, however small the change.
-- This is stricter than 1.2.0 §12, which it replaces for a 2.0 reader: there a player only warns, and only when the major number differs.
-- `dpVersion` and `version` are part of the signed content, so changing one breaks the signatures.
-- Rules that only 1.x has, such as `dynamicQuery` and the legacy signature, apply to 1.x documents only.
+- A 2.0 document has `dpVersion` exactly `2.0.0`.
+- A live or pinned child is verified and played by the rules of the version it declares, so a 2.0 channel can hold 1.x documents (§6).
+- A reader **MUST** refuse a document whose version it does not know. As a child, that document is skipped (rule 9 in §5.3). This replaces the warning in 1.2.0 §12.
 
 ---
 
@@ -220,7 +202,7 @@ A reader **MUST** compare the version by its exact value with the versions it kn
 
 ```
 open a channel
-  → read its version → verify it by that version      (a child in place: done with the document that holds it)
+  → verify it      (a child in place: done with the document that holds it)
   → find the entries on show and the one to start at
   → walk them in order, from there
         work           → show it until it ends
@@ -258,7 +240,7 @@ The **current release** is the extension's: the entries of the most recent `disp
 | 6 | A pinned child is entered | compute its hash and skip the entry when it differs from `payloadHash`. A copy whose hash matches needs no new fetch |
 | 7 | A child is inside a pinned child | treat it by its own kind: live stays live. A child in place is part of the pinned document |
 | 8 | A child is entered again | run it from its start (rule 2) |
-| 9 | An entry cannot play | skip it and go on to the next. This covers a fetch that fails with no copy to use, a bad signature, a wrong hash, a version the player does not know (§4), an invalid document, a child with nothing on show, and a work the player hides (§11.3) |
+| 9 | An entry cannot play | skip it and go on to the next. This covers a fetch that fails with no copy to use, a bad signature, a wrong hash, a version the player does not know (§4), an invalid document, a child with nothing on show, and a work the player hides (§10.3) |
 | 10 | A live or pinned child is a document already open above it, or any child is deeper than the player supports | skip it (§5.6) |
 | 11 | A whole pass had nothing that could play | in a child channel: have the parent skip the entry. In the channel the viewer opened: go idle (§3.5.5 of the extension), and start again when a new time arrives |
 | 12 | The viewer presses Next | act as if the running work had just ended |
@@ -312,7 +294,7 @@ The channel in §2. Episode One holds works A and B; the pinned child, Episode T
 
 ## 6 · Nesting across versions
 
-Each document plays by its own version, and a child in place by the version of the document that holds it. Between a parent and a child only three things happen, whatever the versions are:
+Between a parent and a child only three things happen, whatever their versions are:
 
 | Event | Who decides |
 |:------|:------------|
@@ -322,7 +304,7 @@ Each document plays by its own version, and a child in place by the version of t
 
 Next, pressed in a child, ends the running work there. When that was the last one, the pass is done.
 
-**A 1.x document as a child** is verified and played inside as in 1.x, `displayAt` scheduling and `dynamicQuery` included. What 1.x does not say is when its pass is done:
+**A 1.x document as a child** plays inside as in 1.x, `displayAt` scheduling and `dynamicQuery` included. What 1.x does not say is when its pass is done:
 
 | Child | Starts | Pass is done |
 |:------|:-------|:-------------|
@@ -407,7 +389,7 @@ A new version of a channel is a new signed document with the same `id` and the s
 
 ## 9 · Compatibility with 1.x
 
-Every document of a published 1.x version (§4) stays valid, byte for byte, and nobody signs one again.
+Every 1.x document stays valid, byte for byte, and nobody signs one again.
 
 | For a 1.x document | In 2.0 |
 |:-------------------|:-------|
@@ -436,28 +418,11 @@ Every document of a published 1.x version (§4) stays valid, byte for byte, and 
 | feed signature required on a channel | optional |
 | `visibility`, `dynamicQuery`, `signature` | none |
 
-**1.x readers and 2.0 documents.** A 1.x reader does not choose rules by version, so a 2.0 document must be one it refuses rather than misplays. Both 1.x schemas require a list that 2.0 does not have, `items` or `playlists`, so a reader that validates refuses every 2.0 channel. A publisher who needs to reach players that have not adopted 2.0 keeps publishing 1.x for them.
+**A 2.0 document under 1.x.** Both 1.x schemas require a list that 2.0 does not have, `items` or `playlists`, so every 2.0 channel is invalid under them.
 
 ---
 
-## 10 · Later work
-
-Nothing implements 2.0 yet. What each part will need:
-
-| Part | Needs |
-|:-----|:------|
-| Libraries (`dp1-go`, `dp1-js`) | choose rules by exact version (§4); the two 2.0 schemas and the extension schemas they use; the publisher signature; `payloadHash`; entry `id`s unique within each `contents` |
-| Feed | `/api/v2/channels`; the replacement rule in §7.4; an address for a fixed version |
-| Catalog | store entries of four kinds; follow live children; take in children in place, which have no document of their own; read 1.x and 2.0 side by side |
-| Apps and sites | show channels inside channels; open a child from its parent |
-| Players, FF1 included | the rules in §5 and §6, `displayAt` scheduling at every level, the 5-minute check of a live child and a limit on levels included; for a player that hides works, the content label at every depth (§11.3); accept the `publisher` role. 2.0 channels are published for a player only once it has these |
-| This specification | how a capsule carries live and pinned children; an address for a fixed version on a feed |
-| Every later version | its specification says which rules its documents use, and readers are updated before the first such document is published (§4) |
-| Extensions | both are drafts, and a draft of the Playlist Extension can gain fields without a new version (its §8.1). 2.0 needs fixed versions of both before it is released, and their text and the registry need to name 2.0 |
-
----
-
-## 11 · Extensions
+## 10 · Extensions
 
 This part defines no field. It says which extension fields a 2.0 channel uses, where they go, and what differs from the extensions' own text.
 
@@ -467,10 +432,10 @@ This part defines no field. It says which extension fields a 2.0 channel uses, w
 | [Content Rating Extension](../../extensions/content-rating/content-rating.md) v0.1.0 | `contentRating`, `contentReasons` |
 
 - Both are written for 1.x. Where they say *playlist* read *channel*; where they say *playlist item* read *entry*, or *work* for a field only a work has. The core sections they cite are those of 1.2.0, and §7 above replaces 1.2.0 §7.1.
-- What they require of a reader, and how strongly, holds here too, except where §11.2 says otherwise.
+- What they require of a reader, and how strongly, holds here too, except where §10.2 says otherwise.
 - The [Channel Extension](../../extensions/channels/channel.md) is for 1.x channels only. What it added is in the core now.
 
-### 11.1 Where each field goes
+### 10.1 Where each field goes
 
 At every depth, all of them optional:
 
@@ -486,7 +451,7 @@ At every depth, all of them optional:
 - **–** means the field has no meaning there, and a reader treats it as any member it does not know (§2).
 - `visibility` and `dynamicQuery` stay in the Playlist Extension for 1.x playlists. A 2.0 channel refuses them (§2).
 
-### 11.2 What differs
+### 10.2 What differs
 
 | The extension says | In a 2.0 channel |
 |:-------------------|:-----------------|
@@ -495,9 +460,9 @@ At every depth, all of them optional:
 | An item whose `source` changed is reloaded (§3.5.4) | So is one whose `channel` or `payloadHash` changed (§5.5) |
 | With nothing eligible the player goes idle (§3.5.5) | In the channel the viewer opened. A child with nothing on show is skipped (§5.3, rules 9 and 11) |
 | `satellites[].playlist` is the address of a playlist, which stays a member of `channel.playlists[]` (§3.8) | The member keeps its name, and may also name a 2.0 channel or a 1.x channel. A satellite plays as part of this channel only when `contents` names it too |
-| A consumer that does not implement Content Rating accepts its fields unread (Content Rating Extension §4.4) | Its fields are part of the schema every document is checked against (§11.4), so a malformed label makes the document invalid for every reader |
+| A consumer that does not implement Content Rating accepts its fields unread (Content Rating Extension §4.4) | Its fields are part of the schema every document is checked against (§10.4), so a malformed label makes the document invalid for every reader |
 
-### 11.3 Content rating
+### 10.3 Content rating
 
 Which works a player hides, if any, is its own choice (Content Rating Extension §4.1).
 
@@ -505,6 +470,6 @@ Which works a player hides, if any, is its own choice (Content Rating Extension 
 - When nothing in the channel the viewer opened can play because its works are hidden, the player reports `contentBlocked` (Content Rating Extension §4.3).
 - A label belongs to one work. A child channel cannot carry one: the publisher labels the works inside it, and a child named by address is labeled in its own document.
 
-### 11.4 Validation
+### 10.4 Validation
 
 [`schemas/channel_with_extensions.json`](schemas/channel_with_extensions.json) applies `channel.json` and the schemas of both extensions, unmodified, to the document and to every entry at every depth. `channel.json` alone checks the core part only; it does not make a document valid.
